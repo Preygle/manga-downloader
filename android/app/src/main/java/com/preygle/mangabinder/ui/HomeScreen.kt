@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Settings
@@ -27,6 +28,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -133,7 +135,13 @@ fun HomeScreen(
             onRefresh = vm::refresh,
             modifier = Modifier.padding(padding).fillMaxSize(),
         ) {
-            LazyColumn(contentPadding = PaddingValues(bottom = 16.dp)) {
+            // "Continue reading" appears above the list's first row; bring it into view if we're at the top
+            val listState = rememberLazyListState()
+            val hasContinue = continueReading.isNotEmpty()
+            LaunchedEffect(hasContinue) {
+                if (hasContinue && listState.firstVisibleItemIndex <= 1) listState.scrollToItem(0)
+            }
+            LazyColumn(state = listState, contentPadding = PaddingValues(bottom = 16.dp)) {
                 if (continueReading.isNotEmpty()) {
                     item(key = "continue") {
                         Section("Continue reading", onSeeAll = null) {

@@ -47,7 +47,8 @@ import kotlinx.serialization.Serializable
 @Serializable object LibraryRoute
 @Serializable object DownloadsRoute
 @Serializable object SettingsRoute
-@Serializable data class BrowseRoute(val order: ListOrder)
+/** Plain string: enum route arguments are looked up by class name, which R8 renames. */
+@Serializable data class BrowseRoute(val order: String)
 @Serializable data class DetailsRoute(val mangaId: String)
 @Serializable data class ReaderRoute(val mangaId: String, val chapterId: String)
 
@@ -114,7 +115,7 @@ private fun App(container: AppContainer) {
                     container,
                     onOpenManga = ::openManga,
                     onContinue = { nav.navigate(ReaderRoute(it.progress.mangaId, it.progress.chapterId)) },
-                    onSeeAll = { nav.navigate(BrowseRoute(it)) },
+                    onSeeAll = { nav.navigate(BrowseRoute(it.name)) },
                     onSearch = { nav.navigate(SearchRoute) { launchSingleTop = true } },
                     onSettings = { nav.navigate(SettingsRoute) },
                 )
@@ -124,7 +125,7 @@ private fun App(container: AppContainer) {
             composable<DownloadsRoute> { DownloadsScreen(container, ::openManga) }
             composable<SettingsRoute> { SettingsScreen(container, onBack = { nav.popBackStack() }) }
             composable<BrowseRoute> { entry ->
-                BrowseScreen(container, entry.toRoute<BrowseRoute>().order, ::openManga, onBack = { nav.popBackStack() })
+                BrowseScreen(container, ListOrder.valueOf(entry.toRoute<BrowseRoute>().order), ::openManga, onBack = { nav.popBackStack() })
             }
             composable<DetailsRoute> { entry ->
                 val route = entry.toRoute<DetailsRoute>()

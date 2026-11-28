@@ -62,6 +62,7 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.foundation.background
@@ -172,6 +173,7 @@ fun DetailsScreen(
 
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
+    val uriHandler = LocalUriHandler.current
     var pending by remember { mutableStateOf<PendingExport?>(null) }
     var confirmAll by remember { mutableStateOf(false) }
 
@@ -252,11 +254,21 @@ fun DetailsScreen(
                         is UiState.Error -> item { ErrorMessage(ch.message, vm::load, Modifier.height(220.dp)) }
                         is UiState.Ready -> {
                             if (ch.data.isEmpty()) item {
-                                EmptyMessage(
-                                    "No chapters",
-                                    "MangaDex has no chapters of this manga in your language.",
-                                    Modifier.height(200.dp),
-                                )
+                                Column(
+                                    Modifier.fillMaxWidth().padding(24.dp),
+                                    horizontalAlignment = Alignment.CenterHorizontally,
+                                ) {
+                                    EmptyMessage(
+                                        "No chapters to read here",
+                                        "MangaDex has no readable chapters of this manga in your language. " +
+                                            "Licensed series are often only on the official publisher's site, " +
+                                            "which MangaDex links to.",
+                                        Modifier.height(180.dp),
+                                    )
+                                    OutlinedButton(onClick = { uriHandler.openUri("https://mangadex.org/title/$mangaId") }) {
+                                        Text("Open on MangaDex")
+                                    }
+                                }
                             }
                             groupByVolume(ch.data).forEach { (volume, list) ->
                                 item(key = "vol-$volume") {
