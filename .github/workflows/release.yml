@@ -126,3 +126,22 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: gh release upload "${{ github.event.release.tag_name }}" MangaBinder.apk --clobber
+
+  checksums:
+    # The Android app only installs an update whose APK matches this list
+    if: github.event_name == 'release'
+    needs: [package, windows-exe, android-apk]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Publish SHA256SUMS.txt for every release file
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.event.release.tag_name }}
+        run: |
+          mkdir assets && cd assets
+          gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --skip-existing
+          rm -f SHA256SUMS.txt
+          test -f MangaBinder.apk
+          sha256sum -- * > SHA256SUMS.txt
+          cat SHA256SUMS.txt
+          gh release upload "$TAG" SHA256SUMS.txt --repo "$GITHUB_REPOSITORY" --clobber

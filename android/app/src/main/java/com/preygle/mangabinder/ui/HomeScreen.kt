@@ -142,6 +142,7 @@ fun HomeScreen(
                 if (hasContinue && listState.firstVisibleItemIndex <= 1) listState.scrollToItem(0)
             }
             LazyColumn(state = listState, contentPadding = PaddingValues(bottom = 16.dp)) {
+                item(key = "update") { UpdateBanner(container.updater) }
                 if (continueReading.isNotEmpty()) {
                     item(key = "continue") {
                         Section("Continue reading", onSeeAll = null) {

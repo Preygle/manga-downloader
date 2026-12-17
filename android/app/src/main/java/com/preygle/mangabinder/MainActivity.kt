@@ -23,6 +23,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.lifecycle.lifecycleScope
+import kotlinx.coroutines.launch
 import androidx.navigation.NavDestination.Companion.hasRoute
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.compose.NavHost
@@ -71,6 +73,7 @@ class MainActivity : ComponentActivity() {
             // Download progress shows in a notification
             notificationPermission.launch(Manifest.permission.POST_NOTIFICATIONS)
         }
+        lifecycleScope.launch { container.updater.check() }
         setContent { MangaBinderTheme { App(container) } }
     }
 }

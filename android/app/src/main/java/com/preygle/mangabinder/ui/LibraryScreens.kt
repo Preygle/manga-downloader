@@ -216,6 +216,7 @@ fun SettingsScreen(container: AppContainer, onBack: () -> Unit) {
                 )
             }
             item { SettingsHeader("About") }
+            item { UpdateSettingsRow(container.updater) }
             item {
                 ListItem(
                     headlineContent = { Text("MangaBinder ${com.preygle.mangabinder.BuildConfig.VERSION_NAME}") },

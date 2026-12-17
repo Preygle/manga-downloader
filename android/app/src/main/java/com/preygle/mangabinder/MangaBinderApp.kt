@@ -12,6 +12,7 @@ import com.preygle.mangabinder.data.MangaDexApi
 import com.preygle.mangabinder.data.SettingsStore
 import com.preygle.mangabinder.data.db.AppDatabase
 import com.preygle.mangabinder.export.Exporter
+import com.preygle.mangabinder.update.Updater
 import okhttp3.OkHttpClient
 import java.util.concurrent.TimeUnit
 
@@ -35,6 +36,7 @@ class AppContainer(context: Context) {
     val settings = SettingsStore(context)
     val library = Library(context, db)
     val exporter = Exporter(context, library)
+    val updater = Updater(context, http, BuildConfig.VERSION_NAME)
 
     companion object {
         const val REPO_URL = "https://github.com/Preygle/manga-downloader"

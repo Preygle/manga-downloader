@@ -43,7 +43,7 @@
 
 ### Command line (any OS, from PyPI)
 
-Requires Python 3.9 or newer.
+Requires Python 3.10 or newer.
 
 ```bash
 pipx install mangabinder        # recommended: isolated install, adds the command to PATH
