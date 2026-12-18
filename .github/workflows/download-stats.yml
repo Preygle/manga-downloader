@@ -1,0 +1,33 @@
+name: Download stats
+
+# Records how often MangaBinder was downloaded (GitHub release files and PyPI) on the `stats`
+# branch: DOWNLOADS.md, history.csv, pypi-daily.csv and the README badges.
+on:
+  schedule:
+    - cron: "23 */6 * * *"
+  release:
+    types: [published]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: download-stats
+
+jobs:
+  record:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Record download counts
+        run: node .github/scripts/download-stats.mjs
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+          PYPI_PACKAGE: mangabinder

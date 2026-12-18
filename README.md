@@ -18,6 +18,13 @@
 </p>
 
 <p align="center">
+  <a href="https://github.com/Preygle/manga-downloader/blob/stats/DOWNLOADS.md"><img src="https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2FPreygle%2Fmanga-downloader%2Fstats%2Fbadges%2Ftotal.json" alt="Total downloads"></a>
+  <a href="https://github.com/Preygle/manga-downloader/blob/stats/DOWNLOADS.md"><img src="https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2FPreygle%2Fmanga-downloader%2Fstats%2Fbadges%2Fwindows.json" alt="Windows downloads"></a>
+  <a href="https://github.com/Preygle/manga-downloader/blob/stats/DOWNLOADS.md"><img src="https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2FPreygle%2Fmanga-downloader%2Fstats%2Fbadges%2Fandroid.json" alt="Android downloads"></a>
+  <a href="https://github.com/Preygle/manga-downloader/blob/stats/DOWNLOADS.md"><img src="https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2FPreygle%2Fmanga-downloader%2Fstats%2Fbadges%2Fpython.json" alt="Python (pip) downloads"></a>
+</p>
+
+<p align="center">
   <img src="https://raw.githubusercontent.com/Preygle/manga-downloader/master/docs/screenshot-overview.png" width="900" alt="MangaBinder web interface with the main features annotated">
 </p>
 
@@ -195,6 +202,14 @@ The series title is guessed from the chapter names (`monster-chapter-1` → *Mon
 2. **Even split** across the published volume count is the fallback when no per-chapter data exists. This is *approximate*, and the run prints a warning.
 
 Each run writes `volume_map.json` into the volumes folder. **Edit the `mapping` (chapter → volume) and re-run**. A map file always wins over a new lookup, so your corrections stick. Lookups are cached in your user cache folder.
+
+## Download stats
+
+The download badges at the top of this page count every Windows `.exe` and Android `.apk` downloaded
+from GitHub releases, plus installs from PyPI (excluding mirrors). The
+[Download stats workflow](.github/workflows/download-stats.yml) records them every 6 hours on the
+`stats` branch, where **[DOWNLOADS.md](https://github.com/Preygle/manga-downloader/blob/stats/DOWNLOADS.md)**
+breaks them down by platform and release, with a daily history.
 
 ## Troubleshooting
 
