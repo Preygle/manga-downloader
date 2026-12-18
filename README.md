@@ -18,6 +18,13 @@
 </p>
 
 <p align="center">
+  <a href="https://github.com/Preygle/manga-downloader/blob/stats/DOWNLOADS.md"><img src="https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2FPreygle%2Fmanga-downloader%2Fstats%2Fbadges%2Ftotal.json" alt="Total downloads"></a>
+  <a href="https://github.com/Preygle/manga-downloader/blob/stats/DOWNLOADS.md"><img src="https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2FPreygle%2Fmanga-downloader%2Fstats%2Fbadges%2Fwindows.json" alt="Windows downloads"></a>
+  <a href="https://github.com/Preygle/manga-downloader/blob/stats/DOWNLOADS.md"><img src="https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2FPreygle%2Fmanga-downloader%2Fstats%2Fbadges%2Fandroid.json" alt="Android downloads"></a>
+  <a href="https://github.com/Preygle/manga-downloader/blob/stats/DOWNLOADS.md"><img src="https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2FPreygle%2Fmanga-downloader%2Fstats%2Fbadges%2Fpython.json" alt="Python (pip) downloads"></a>
+</p>
+
+<p align="center">
   <img src="https://raw.githubusercontent.com/Preygle/manga-downloader/master/docs/screenshot-overview.png" width="900" alt="MangaBinder web interface with the main features annotated">
 </p>
 
@@ -43,7 +50,7 @@
 
 ### Command line (any OS, from PyPI)
 
-Requires Python 3.9 or newer.
+Requires Python 3.10 or newer.
 
 ```bash
 pipx install mangabinder        # recommended: isolated install, adds the command to PATH
@@ -52,6 +59,38 @@ pip install mangabinder
 ```
 
 Then use the [command line](#command-line). `mangabinder web` opens the same browser interface as the `.exe`.
+
+### Android app
+
+1. On your phone, download **`MangaBinder.apk`** from the [latest release](https://github.com/Preygle/manga-downloader/releases/latest).
+2. Open it and allow your browser to install apps when Android asks. Android 8.0 or newer.
+
+## Android app
+
+A full manga app built on the [MangaDex](https://mangadex.org) catalogue:
+
+- **Home** with suggestions: popular, latest updates, top rated and new titles, plus *Continue reading*
+- **Search** any manga by name, with covers everywhere
+- **Details** with description, tags and every chapter grouped by volume
+- **Reader**: vertical scroll or pages (left-to-right or right-to-left), pinch and double-tap zoom, remembers your page
+- **Downloads** run in the background, survive closing the app, and work offline
+- **Export** a chapter or a whole volume as **PDF** (with a bookmark per chapter) or **CBZ**
+- **Library** of the manga you saved or downloaded
+- **Settings** for chapter language, content filters and data saver
+
+<p>
+  <img src="https://raw.githubusercontent.com/Preygle/manga-downloader/master/docs/android/home.jpg" width="200" alt="Home screen with suggestions">
+  <img src="https://raw.githubusercontent.com/Preygle/manga-downloader/master/docs/android/search.jpg" width="200" alt="Search by name">
+  <img src="https://raw.githubusercontent.com/Preygle/manga-downloader/master/docs/android/chapters.jpg" width="200" alt="Chapters grouped by volume with download buttons">
+</p>
+
+<p>
+  <img src="https://raw.githubusercontent.com/Preygle/manga-downloader/master/docs/android/reader.jpg" width="200" alt="Reader">
+  <img src="https://raw.githubusercontent.com/Preygle/manga-downloader/master/docs/android/library.jpg" width="200" alt="Library">
+  <img src="https://raw.githubusercontent.com/Preygle/manga-downloader/master/docs/android/settings.jpg" width="200" alt="Settings">
+</p>
+
+The app's source is in [`android/`](android). Build it with `cd android && ./gradlew assembleDebug`.
 
 ## Using the web interface
 
@@ -164,6 +203,14 @@ The series title is guessed from the chapter names (`monster-chapter-1` → *Mon
 
 Each run writes `volume_map.json` into the volumes folder. **Edit the `mapping` (chapter → volume) and re-run**. A map file always wins over a new lookup, so your corrections stick. Lookups are cached in your user cache folder.
 
+## Download stats
+
+The download badges at the top of this page count every Windows `.exe` and Android `.apk` downloaded
+from GitHub releases, plus installs from PyPI (excluding mirrors). The
+[Download stats workflow](.github/workflows/download-stats.yml) records them every 6 hours on the
+`stats` branch, where **[DOWNLOADS.md](https://github.com/Preygle/manga-downloader/blob/stats/DOWNLOADS.md)**
+breaks them down by platform and release, with a daily history.
+
 ## Troubleshooting
 
 | Problem | Fix |
@@ -197,8 +244,8 @@ pyinstaller --onefile --console --name mangabinder --icon packaging/icon.ico \
 1. Bump `__version__` in `src/mangabinder/__init__.py` and merge to `master`.
 2. `gh release create vX.Y.Z --generate-notes`
 
-Publishing the release runs [`release.yml`](.github/workflows/release.yml), which builds the wheel, sdist and
-`mangabinder.exe`, attaches them to the release, and uploads the wheel and sdist to PyPI with
+Publishing the release runs [`release.yml`](.github/workflows/release.yml), which builds the wheel, sdist,
+`mangabinder.exe` and the signed `MangaBinder.apk`, attaches them to the release, and uploads the wheel and sdist to PyPI with
 [trusted publishing](https://docs.pypi.org/trusted-publishers/), so no API token is stored.
 
 ## Responsible use

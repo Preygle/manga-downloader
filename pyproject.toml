@@ -7,7 +7,7 @@ name = "mangabinder"
 dynamic = ["version"]
 description = "Download manga chapters, convert them to PDF, bind them into volumes and export CBZ - from the command line or a local web UI."
 readme = "README.md"
-requires-python = ">=3.9"
+requires-python = ">=3.10"
 license = "MIT"
 license-files = ["LICENSE"]
 authors = [{ name = "Mohammad Owais" }]
