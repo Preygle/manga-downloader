@@ -135,14 +135,16 @@ fun HomeScreen(
             onRefresh = vm::refresh,
             modifier = Modifier.padding(padding).fillMaxSize(),
         ) {
-            // "Continue reading" appears above the list's first row; bring it into view if we're at the top
+            // The update banner and "Continue reading" load after the list is shown and are inserted above
+            // its first row, out of view; scroll up to them if the user is still at the top
             val listState = rememberLazyListState()
-            val hasContinue = continueReading.isNotEmpty()
-            LaunchedEffect(hasContinue) {
-                if (hasContinue && listState.firstVisibleItemIndex <= 1) listState.scrollToItem(0)
+            val update = updateOffer(container.updater)
+            val rowsOnTop = listOf(update != null, continueReading.isNotEmpty()).count { it }
+            LaunchedEffect(rowsOnTop) {
+                if (rowsOnTop > 0 && listState.firstVisibleItemIndex <= rowsOnTop) listState.scrollToItem(0)
             }
             LazyColumn(state = listState, contentPadding = PaddingValues(bottom = 16.dp)) {
-                item(key = "update") { UpdateBanner(container.updater) }
+                if (update != null) item(key = "update") { UpdateBanner(container.updater, update) }
                 if (continueReading.isNotEmpty()) {
                     item(key = "continue") {
                         Section("Continue reading", onSeeAll = null) {

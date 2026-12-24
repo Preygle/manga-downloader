@@ -123,6 +123,7 @@ class Updater(context: Context, private val http: OkHttpClient, val currentVersi
     fun dismiss(version: String) {
         prefs.edit().putString(KEY_DISMISSED, version).apply()
         _dismissed.value = version
+        _state.value = UpdateState.Idle // also clears a failed or cancelled attempt, so the banner goes away
     }
 
     /** Downloads, verifies and hands the release's APK to Android's installer. */

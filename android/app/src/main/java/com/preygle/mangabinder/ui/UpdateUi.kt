@@ -33,14 +33,19 @@ import com.preygle.mangabinder.update.UpdateState
 import com.preygle.mangabinder.update.Updater
 import kotlinx.coroutines.launch
 
-/** Home-screen card offering a newer release; hidden once the user picks "Later" for that version. */
+/** The newer release to offer on Home; null once the user picks "Later" for that version. */
 @Composable
-fun UpdateBanner(updater: Updater, modifier: Modifier = Modifier) {
+fun updateOffer(updater: Updater): Release? {
     val latest by updater.latest.collectAsStateWithLifecycle()
     val state by updater.state.collectAsStateWithLifecycle()
     val dismissed by updater.dismissed.collectAsStateWithLifecycle()
-    val release = latest?.takeIf { updater.isNewer(it) } ?: return
-    if (release.version == dismissed && state == UpdateState.Idle) return
+    return latest?.takeIf { updater.isNewer(it) && (it.version != dismissed || state != UpdateState.Idle) }
+}
+
+/** Home-screen card offering a newer release. */
+@Composable
+fun UpdateBanner(updater: Updater, release: Release, modifier: Modifier = Modifier) {
+    val state by updater.state.collectAsStateWithLifecycle()
     val scope = rememberCoroutineScope()
 
     Card(
