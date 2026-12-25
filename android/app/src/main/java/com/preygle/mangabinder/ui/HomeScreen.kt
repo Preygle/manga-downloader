@@ -91,10 +91,14 @@ class HomeViewModel(private val c: AppContainer) : ViewModel() {
         loadJob?.cancel()
         loadJob = viewModelScope.launch {
             val filters = c.settings.settings.first().filters
+            val index = if (filters.completeOnly) c.catalog.index(filters.language) else null
             ListOrder.entries.map { order ->
                 launch {
                     if (_sections.value[order] !is UiState.Ready) _sections.update { it + (order to UiState.Loading) }
-                    val result = runCatching { c.api.list(order, filters).items }
+                    val result = runCatching {
+                        if (index == null) c.api.list(order, filters).items
+                        else c.api.list(order, filters, limit = 60).items.filter { index.missing(it) == null }.take(20)
+                    }
                     _sections.update {
                         it + (order to result.fold({ list -> UiState.Ready(list) }, { e -> UiState.Error(e.userMessage()) }))
                     }

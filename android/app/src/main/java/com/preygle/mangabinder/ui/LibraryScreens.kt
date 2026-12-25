@@ -195,6 +195,13 @@ fun SettingsScreen(container: AppContainer, onAccount: () -> Unit, onBack: () ->
                 )
             }
             item {
+                SwitchRow(
+                    "Only list manga with all their chapters",
+                    "Publishers have had many popular series removed from MangaDex. Search still finds those, and shows how much is there.",
+                    settings.completeOnly,
+                ) { on -> update { it.copy(completeOnly = on) } }
+            }
+            item {
                 SwitchRow("Show suggestive content", "Fan service and similar", settings.showSuggestive) { on ->
                     update { it.copy(showSuggestive = on) }
                 }

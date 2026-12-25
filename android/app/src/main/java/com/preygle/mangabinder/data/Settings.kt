@@ -22,6 +22,7 @@ data class AppSettings(
     val showErotica: Boolean = false,
     val readerMode: ReaderMode = ReaderMode.VERTICAL,
     val volumeKeys: Boolean = true,
+    val completeOnly: Boolean = true,
 ) {
     val filters: Filters
         get() = Filters(
@@ -31,6 +32,7 @@ data class AppSettings(
                 if (showSuggestive) add("suggestive")
                 if (showErotica) add("erotica")
             },
+            completeOnly = completeOnly,
         )
 }
 
@@ -51,6 +53,7 @@ class SettingsStore(private val context: Context) {
         val erotica = booleanPreferencesKey("show_erotica")
         val readerMode = stringPreferencesKey("reader_mode")
         val volumeKeys = booleanPreferencesKey("volume_keys")
+        val completeOnly = booleanPreferencesKey("complete_only")
     }
 
     val settings: Flow<AppSettings> = context.dataStore.data.map { it.toSettings() }
@@ -64,6 +67,7 @@ class SettingsStore(private val context: Context) {
             prefs[Keys.erotica] = new.showErotica
             prefs[Keys.readerMode] = new.readerMode.name
             prefs[Keys.volumeKeys] = new.volumeKeys
+            prefs[Keys.completeOnly] = new.completeOnly
         }
     }
 
@@ -77,6 +81,7 @@ class SettingsStore(private val context: Context) {
             readerMode = this[Keys.readerMode]?.let { runCatching { ReaderMode.valueOf(it) }.getOrNull() }
                 ?: defaults.readerMode,
             volumeKeys = this[Keys.volumeKeys] ?: defaults.volumeKeys,
+            completeOnly = this[Keys.completeOnly] ?: defaults.completeOnly,
         )
     }
 }

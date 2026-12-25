@@ -1,4 +1,5 @@
 // MangaDex, through this app's own server (desktop/mangadex.go).
+import { chapterList, readIndex, wholeNumber } from "./catalog.js";
 import { settings } from "./store.js";
 
 export const ORDERS = { followedCount: "Popular", latestUploadedChapter: "Latest updates", rating: "Top rated", createdAt: "New on MangaDex" };
@@ -35,12 +36,25 @@ function toManga({ id, attributes: a, relationships = [] }) {
     status: a.status,
     year: a.year,
     rating: a.contentRating,
+    createdAt: a.createdAt?.slice(0, 19),
+    officialUrl: a.links?.engtl?.startsWith("https://") ? a.links.engtl : null,
     tags: (a.tags ?? []).map((t) => ({ id: t.id, name: t.attributes.name.en })),
   };
 }
 
-/** One page of titles: by search text, or by genres and order. */
-export async function list({ title, order, tags = [], any = false, offset = 0, limit = 30 }) {
+let index;
+/** The count of missing chapters, for English; null when there is none or it can't be loaded. */
+async function missingIndex() {
+  if (settings.language !== "en") return null;
+  index ??= call("/catalog").then(readIndex);
+  return index.catch(() => (index = null));
+}
+
+/**
+ * One page of titles: by search text, or by genres and order. Unless searching, titles with chapters
+ * missing are left out (a setting); where they do show, `missing` tells how much of them is there.
+ */
+export async function list({ title, order, tags = [], any = false, offset = 0, limit = 60 }) {
   const params = [
     ["limit", limit], ["offset", offset], ["includes[]", "cover_art"], ["includes[]", "author"],
     ["availableTranslatedLanguage[]", settings.language], ["hasAvailableChapters", "true"], ["contentRating[]", "safe"],
@@ -50,29 +64,38 @@ export async function list({ title, order, tags = [], any = false, offset = 0, l
     ...tags.map((t) => ["includedTags[]", t]),
     ...(tags.length ? [["includedTagsMode", any ? "OR" : "AND"]] : []),
   ];
-  const r = await api("manga", params);
-  return { items: r.data.map(toManga), more: r.data.length > 0 && offset + r.data.length < r.total };
+  const [r, missing] = await Promise.all([api("manga", params), missingIndex()]);
+  const next = offset + r.data.length;
+  const items = r.data.map(toManga).map((m) => ({ ...m, missing: missing?.(m) ?? null }));
+  return {
+    items: title || !settings.completeOnly ? items : items.filter((m) => !m.missing),
+    next,
+    more: r.data.length > 0 && next < r.total && next < 9900, // MangaDex doesn't list beyond 10,000
+  };
 }
 
 export const manga = async (id) => toManga((await api(`manga/${id}`, [["includes[]", "cover_art"], ["includes[]", "author"]])).data);
 
 const numberKey = (v) => (v && !Number.isNaN(Number(v)) ? Number(v) : Number.MAX_VALUE);
 
-/** Every chapter in the chosen language, one upload per chapter (the one with the most pages), in reading order. */
+/** Every chapter in the chosen language, one upload each (the one with the most pages), and what is missing. */
 export async function chapters(mangaId) {
   const all = [];
+  const removed = new Set();
   for (let offset = 0; ; ) {
     const r = await api(`manga/${mangaId}/feed`, [
       ["translatedLanguage[]", settings.language], ["order[volume]", "asc"], ["order[chapter]", "asc"], ["limit", 500], ["offset", offset],
-      ["includeExternalUrl", 0], ["includes[]", "scanlation_group"],
+      ["includeUnavailable", 1], ["includes[]", "scanlation_group"],
       ...["safe", "suggestive", "erotica", "pornographic"].map((c) => ["contentRating[]", c]),
     ]);
     for (const { id, attributes: a, relationships = [] } of r.data) {
-      if (!a.pages || a.externalUrl) continue;
       const number = a.chapter?.trim() || null;
+      const officialUrl = a.externalUrl?.startsWith("https://") ? a.externalUrl : null;
+      if (a.isUnavailable && wholeNumber({ number })) removed.add(wholeNumber({ number }));
+      if (a.isUnavailable || (a.externalUrl ? !officialUrl || !number : !a.pages)) continue;
       const title = a.title?.trim() || "";
       all.push({
-        id, mangaId, number, volume: a.volume?.trim() || null, pages: a.pages,
+        id, mangaId, number, officialUrl, volume: a.volume?.trim() || null, pages: a.pages,
         label: (number ? `Chapter ${number}` : "Oneshot") + (title ? `: ${title}` : ""),
         group: relationships.find((g) => g.type === "scanlation_group")?.attributes?.name,
       });
@@ -83,9 +106,12 @@ export async function chapters(mangaId) {
   const best = new Map();
   for (const c of all) {
     const key = c.number ?? c.id;
-    if (!best.has(key) || c.pages > best.get(key).pages) best.set(key, c);
+    const old = best.get(key);
+    if (!old || (old.officialUrl && !c.officialUrl) || (!c.officialUrl && c.pages > old.pages)) best.set(key, c);
   }
-  return [...best.values()].sort((a, b) => numberKey(a.number) - numberKey(b.number) || numberKey(a.volume) - numberKey(b.volume));
+  const sorted = [...best.values()].sort((a, b) => numberKey(a.number) - numberKey(b.number) || numberKey(a.volume) - numberKey(b.volume));
+  const known = new Set(sorted.map(wholeNumber).filter(Boolean));
+  return chapterList(sorted, Math.max(0, ...known, ...removed), [...removed].filter((n) => !known.has(n)).length);
 }
 
 export function byVolume(list) {

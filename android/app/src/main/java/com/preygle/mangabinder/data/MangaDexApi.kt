@@ -30,7 +30,12 @@ enum class ListOrder(val param: String) {
 }
 
 /** What the user has chosen to see: chapter language and allowed content ratings. */
-data class Filters(val language: String, val contentRatings: List<String>)
+data class Filters(
+    val language: String,
+    val contentRatings: List<String>,
+    /** Leave out manga with chapters missing (see [Catalog]); MangaDex can't filter by it. */
+    val completeOnly: Boolean = false,
+)
 
 /** Client for the public MangaDex API (https://api.mangadex.org/docs/). No account needed. */
 class MangaDexApi(
@@ -69,9 +74,11 @@ class MangaDexApi(
         return get(url, serializer<EntityResponse<MangaDto>>()).data.toManga()
     }
 
-    /** Every chapter of a manga in one language, one upload per chapter, in reading order. */
-    suspend fun chapters(mangaId: String, language: String): List<Chapter> {
-        val all = mutableListOf<Chapter>()
+    /** Every chapter of a manga in one language, one upload per chapter, and what is missing. */
+    suspend fun chapters(mangaId: String, language: String): ChapterList {
+        val readable = mutableListOf<Chapter>()
+        val official = mutableListOf<Chapter>()
+        val removed = HashSet<Int>()
         var offset = 0
         do {
             val url = url("/manga/$mangaId/feed") {
@@ -80,19 +87,28 @@ class MangaDexApi(
                 addQueryParameter("order[chapter]", "asc")
                 addQueryParameter("limit", "500")
                 addQueryParameter("offset", offset.toString())
-                addQueryParameter("includeExternalUrl", "0")
+                addQueryParameter("includeUnavailable", "1")
                 addQueryParameter("includes[]", "scanlation_group")
                 // The manga itself already passed the user's filter; don't hide its chapters.
                 listOf("safe", "suggestive", "erotica", "pornographic")
                     .forEach { addQueryParameter("contentRating[]", it) }
             }
             val page = get(url, serializer<ListResponse<ChapterDto>>())
-            page.data
-                .filter { it.attributes.pages > 0 && it.attributes.externalUrl == null }
-                .mapTo(all) { it.toChapter(mangaId) }
+            for (dto in page.data) {
+                val chapter = dto.toChapter(mangaId)
+                val url = dto.attributes.externalUrl
+                when {
+                    dto.attributes.isUnavailable -> chapter.wholeNumber?.let(removed::add)
+                    url != null -> if (url.startsWith("https://")) official += chapter.copy(officialUrl = url)
+                    dto.attributes.pages > 0 -> readable += chapter
+                }
+            }
             offset += page.data.size
         } while (page.data.isNotEmpty() && offset < page.total)
-        return dedupeChapters(all)
+        val here = readable.mapTo(HashSet()) { it.number }
+        val all = dedupeChapters(readable + official.filter { it.number != null && it.number !in here })
+        val known = all.mapNotNull { it.wholeNumber }
+        return ChapterList(all, total = maxOf(known.maxOrNull() ?: 0, removed.maxOrNull() ?: 0), removed = (removed - known.toSet()).size)
     }
 
     /** Image URLs for a chapter's pages, from the MangaDex@Home server assigned to it. */
@@ -146,6 +162,8 @@ class MangaDexApi(
             year = attributes.year,
             tags = attributes.tags.mapNotNull { it.attributes.name["en"] },
             contentRating = attributes.contentRating,
+            createdAt = attributes.createdAt?.take(19),
+            officialUrl = attributes.links.asStringMap()["engtl"]?.takeIf { it.startsWith("https://") },
         )
     }
 
@@ -193,6 +211,8 @@ private class MangaAttributes(
     val status: String? = null,
     val year: Int? = null,
     val contentRating: String? = null,
+    val createdAt: String? = null,
+    val links: JsonElement? = null,
     val tags: List<TagDto> = emptyList(),
 )
 
@@ -218,6 +238,7 @@ private class ChapterAttributes(
     val title: String? = null,
     val pages: Int = 0,
     val externalUrl: String? = null,
+    val isUnavailable: Boolean = false,
     val publishAt: String? = null,
 )
 

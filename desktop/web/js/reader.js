@@ -1,4 +1,5 @@
 // The reader: a vertical strip, or single pages from left to right or right to left.
+import { missingRange, wholeNumber } from "./catalog.js";
 import * as dex from "./mangadex.js";
 import { h, icon, spinner, status } from "./ui.js";
 import { progressOf, remember, saveProgress, setSetting, settings, snapshot } from "./store.js";
@@ -23,7 +24,7 @@ export function reader(view, [mangaId, chapterId]) {
       const saved = snapshot().manga[mangaId];
       const [manga, list, pages] = await Promise.all([
         dex.manga(mangaId).catch((e) => { if (saved) return { id: mangaId, title: saved.title, cover: saved.cover, authors: saved.authors ? [saved.authors] : [] }; throw e; }),
-        dex.chapters(mangaId),
+        dex.chapters(mangaId).then((l) => l.readable),
         dex.pages(chapterId),
       ]);
       if (left) return;
@@ -49,6 +50,7 @@ export function reader(view, [mangaId, chapterId]) {
 
 function show(view, chapter, pages, previous, next) {
   const saved = progressOf(chapter.id);
+  const gap = next && missingRange(wholeNumber(chapter), wholeNumber(next));
   let page = saved && saved.page < pages.length - 1 ? Math.min(Math.max(saved.page, 0), pages.length - 1) : 0;
   let saveTimer = 0, hideTimer = 0;
   let stopMode = () => {};
@@ -103,6 +105,7 @@ function show(view, chapter, pages, previous, next) {
 
   const end = () => h("div", { class: "chapter-end" },
     h("p", null, next ? `Up next: ${next.label}` : "You're all caught up"),
+    gap && h("p", { class: "gap" }, `${gap} missing`),
     next && h("button", { class: "primary", onclick: () => open(next) }, "Read next chapter"));
 
   function strip() {

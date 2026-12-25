@@ -1,4 +1,5 @@
 // Small helpers for building the page. Text always goes in as text, never as HTML.
+import { label } from "./catalog.js";
 import { image } from "./mangadex.js";
 
 export function h(tag, props, ...children) {
@@ -37,7 +38,7 @@ export function cover(url, title) {
   return box;
 }
 
-export const card = (manga, { href = `#/manga/${manga.id}`, note } = {}) =>
+export const card = (manga, { href = `#/manga/${manga.id}`, note = manga.missing && label(manga.missing) } = {}) =>
   h("a", { class: "card", href, title: manga.title }, cover(manga.cover?.replace(".512.jpg", ".256.jpg"), manga.title), h("strong", null, manga.title), note && h("small", null, note));
 
 export const status = (message, retry) => h("div", { class: "status" }, h("p", null, message), retry && h("button", { onclick: retry }, "Try again"));
@@ -54,10 +55,14 @@ export function endlessGrid(load, empty) {
     busy = true;
     foot.replaceChildren(spinner());
     try {
-      const page = await load(offset);
-      offset += page.items.length;
-      done = !page.more;
-      for (const m of page.items) if (!seen.has(m.id)) seen.add(m.id), grid.append(card(m));
+      // Leaving out incomplete titles can empty a whole page: keep going until there's a screenful
+      for (let added = 0; !done && added < 12; ) {
+        const page = await load(offset);
+        if (!foot.isConnected) return; // another page was opened meanwhile
+        offset = page.next;
+        done = !page.more;
+        for (const m of page.items) if (!seen.has(m.id)) seen.add(m.id), added++, grid.append(card(m));
+      }
       foot.replaceChildren(...(done && !seen.size ? [status(empty)] : []));
     } catch (e) {
       foot.replaceChildren(status(e.message, more));

@@ -1,6 +1,7 @@
 package com.preygle.mangabinder.ui
 
 import android.app.Activity
+import android.widget.Toast
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -79,6 +80,8 @@ import com.preygle.mangabinder.data.ReaderMode
 import com.preygle.mangabinder.data.db.DownloadState
 import com.preygle.mangabinder.data.db.ReadingProgress
 import com.preygle.mangabinder.data.dedupeChapters
+import com.preygle.mangabinder.data.missingRange
+import com.preygle.mangabinder.data.wholeNumber
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.channels.Channel
@@ -133,7 +136,7 @@ class ReaderViewModel(private val c: AppContainer, private val mangaId: String, 
 
     private suspend fun loadChapters(): List<Chapter> {
         val language = c.settings.settings.first().language
-        return runCatching { c.api.chapters(mangaId, language) }.getOrElse { e ->
+        return runCatching { c.api.chapters(mangaId, language).readable }.getOrElse { e ->
             // Offline: read what's downloaded
             c.db.downloads().done(mangaId)
                 .map { Chapter(it.chapterId, mangaId, it.volume, it.number, it.title, it.pagesTotal, null, null) }
@@ -182,7 +185,12 @@ fun ReaderScreen(container: AppContainer, mangaId: String, chapterId: String, on
                     onPageChange = { page -> vm.saveProgress(s.data.chapter, page, s.data.pages.size) },
                     previous = vm.previous,
                     next = vm.next,
-                    onOpen = { vm.open(it.id); overlay = true },
+                    onOpen = {
+                        // Page turns can lead straight into a later chapter: say so when some are missing between
+                        gapBetween(s.data.chapter, it)?.let { gap -> Toast.makeText(view.context, "$gap missing", Toast.LENGTH_LONG).show() }
+                        vm.open(it.id)
+                        overlay = true
+                    },
                     onMode = vm::setMode,
                     onBack = onBack,
                 )
@@ -266,7 +274,7 @@ private fun ChapterReader(
             modifier = Modifier.fillMaxSize().pointerInput(Unit) { detectTapGestures(onTap = { onToggleOverlay() }) },
         ) {
             itemsIndexed(pages, key = { i, _ -> i }) { _, page -> PageImage(page, fillWidth = true) }
-            item { ChapterEnd(next, onOpen) }
+            item { ChapterEnd(next, next?.let { gapBetween(chapter.chapter, it) }, onOpen) }
         }
     } else {
         HorizontalPager(
@@ -400,14 +408,20 @@ private fun ZoomablePage(model: Any, onTap: () -> Unit) {
     }
 }
 
+/** The chapters missing between one chapter and a later one, or null. */
+private fun gapBetween(from: Chapter, to: Chapter): String? {
+    return missingRange(from.wholeNumber ?: return null, to.wholeNumber ?: return null)
+}
+
 @Composable
-private fun ChapterEnd(next: Chapter?, onOpen: (Chapter) -> Unit) {
+private fun ChapterEnd(next: Chapter?, gap: String?, onOpen: (Chapter) -> Unit) {
     Column(
         Modifier.fillMaxWidth().padding(vertical = 48.dp, horizontal = 24.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         if (next != null) {
             Text("Up next: ${next.label}", color = Color.White, style = MaterialTheme.typography.bodyLarge)
+            if (gap != null) Text("$gap missing", color = Color.LightGray, style = MaterialTheme.typography.bodyMedium)
             Button(onClick = { onOpen(next) }, modifier = Modifier.padding(top = 12.dp)) { Text("Read next chapter") }
         } else {
             Text("You're all caught up", color = Color.White, style = MaterialTheme.typography.bodyLarge)

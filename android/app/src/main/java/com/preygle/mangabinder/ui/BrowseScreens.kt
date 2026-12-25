@@ -35,6 +35,7 @@ import com.preygle.mangabinder.data.Filters
 import com.preygle.mangabinder.data.ListOrder
 import com.preygle.mangabinder.data.Manga
 import com.preygle.mangabinder.data.Page
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.Job
@@ -53,20 +54,28 @@ data class PagedState(
     val loading: Boolean = false,
     val error: String? = null,
     val endReached: Boolean = false,
+    /** Manga id to how much of it can be read, for those with chapters missing. */
+    val notes: Map<String, String> = emptyMap(),
 )
 
-/** Infinite-scrolling manga list living in its owner's scope; `source` fetches one page at an offset. */
+/**
+ * Infinite-scrolling manga list living in its owner's scope; `source` fetches one page at an offset.
+ * With [filters] asking for complete manga only, the others are left out unless [showAll] (search).
+ */
 class PagedLoader(
     private val scope: CoroutineScope,
     private val c: AppContainer,
+    private val showAll: Boolean = false,
     private val source: suspend (filters: Filters, offset: Int) -> Page<Manga>?,
 ) {
     private val _state = MutableStateFlow(PagedState())
     val state = _state.asStateFlow()
     private var job: Job? = null
+    private var offset = 0
 
     fun reset() {
         job?.cancel()
+        offset = 0
         _state.value = PagedState()
         loadMore()
     }
@@ -77,25 +86,45 @@ class PagedLoader(
         _state.update { it.copy(loading = true, error = null) }
         job = scope.launch {
             val filters = c.settings.settings.first().filters
-            runCatching { source(filters, current.items.size) }
-                .onSuccess { page ->
+            runCatching {
+                val index = c.catalog.index(filters.language)
+                var added = 0
+                // Leaving some out can empty a whole page: keep going until there's a screenful
+                do {
+                    val page = source(filters, offset)
+                    if (page == null) {
+                        _state.value = PagedState(endReached = true)
+                        return@runCatching
+                    }
+                    offset += page.items.size
+                    val missing = page.items.associateWith { index?.missing(it) }
+                    val shown = if (showAll || !filters.completeOnly) page.items else page.items.filter { missing[it] == null }
+                    added += shown.size
+                    val end = !page.hasMore || page.items.isEmpty() || offset > MAX_OFFSET
                     _state.update { s ->
-                        if (page == null) PagedState(endReached = true)
-                        else s.copy(
-                            items = (s.items + page.items).distinctBy { it.id },
-                            loading = false,
-                            endReached = !page.hasMore || page.items.isEmpty(),
+                        s.copy(
+                            items = (s.items + shown).distinctBy { it.id },
+                            notes = s.notes + shown.mapNotNull { m -> missing[m]?.let { m.id to it.label } },
+                            loading = !end && added < SCREENFUL,
+                            endReached = end,
                         )
                     }
-                }
-                .onFailure { e -> _state.update { it.copy(loading = false, error = e.userMessage()) } }
+                } while (_state.value.loading)
+            }.onFailure { e ->
+                if (e is CancellationException) throw e
+                _state.update { it.copy(loading = false, error = e.userMessage()) }
+            }
         }
     }
 }
 
+private const val SCREENFUL = 12
+/** MangaDex doesn't list beyond 10,000. */
+private const val MAX_OFFSET = 9_900
+
 class SearchViewModel(private val c: AppContainer) : ViewModel() {
     val query = MutableStateFlow("")
-    val results = PagedLoader(viewModelScope, c) { filters, offset ->
+    val results = PagedLoader(viewModelScope, c, showAll = true) { filters, offset ->
         val q = query.value.trim()
         if (q.isEmpty()) null else c.api.search(q, filters, offset)
     }
@@ -158,7 +187,7 @@ fun SearchScreen(container: AppContainer, onOpenManga: (String) -> Unit) {
 }
 
 class BrowseViewModel(c: AppContainer, order: ListOrder) : ViewModel() {
-    val results = PagedLoader(viewModelScope, c) { filters, offset -> c.api.list(order, filters, offset, 30) }
+    val results = PagedLoader(viewModelScope, c) { filters, offset -> c.api.list(order, filters, offset, 60) }
         .also { it.loadMore() }
 }
 
@@ -201,6 +230,7 @@ fun PagedResults(
             key = { it.id },
             title = { it.title },
             cover = { it.coverUrl },
+            subtitle = { state.notes[it.id] },
             onClick = { onOpenManga(it.id) },
             loadingMore = state.loading,
             onLoadMore = if (state.error == null) onLoadMore else null,

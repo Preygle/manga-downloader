@@ -1,6 +1,7 @@
 package com.preygle.mangabinder
 
 import com.preygle.mangabinder.data.ApiException
+import com.preygle.mangabinder.data.Availability
 import com.preygle.mangabinder.data.Filters
 import com.preygle.mangabinder.data.ListOrder
 import com.preygle.mangabinder.data.MangaDexApi
@@ -61,17 +62,25 @@ class MangaDexApiTest {
         assertEquals("desc", server.takeRequest().requestUrl!!.queryParameter("order[followedCount]"))
     }
 
-    @Test fun `chapters page through the feed, drop external ones and keep one upload per chapter`() = runTest {
-        server.enqueue(MockResponse().setBody(feed(total = 4, offset = 0,
+    @Test fun `chapters page through the feed, keep one upload each and tell what is missing`() = runTest {
+        server.enqueue(MockResponse().setBody(feed(total = 5, offset = 0,
             chapter("a", vol = "1", ch = "1", pages = 20),
             chapter("b", vol = "1", ch = "1", pages = 24), // second upload of chapter 1: more pages wins
             chapter("x", vol = null, ch = "2", pages = 0, external = true),
         )))
-        server.enqueue(MockResponse().setBody(feed(total = 4, offset = 3, chapter("c", vol = "2", ch = "10.5", pages = 18))))
+        server.enqueue(MockResponse().setBody(feed(total = 5, offset = 3,
+            chapter("c", vol = "2", ch = "10.5", pages = 18),
+            chapter("r", vol = "3", ch = "12", pages = 20, removed = true),
+        )))
 
         val chapters = api.chapters("m1", "en")
-        assertEquals(listOf("b", "c"), chapters.map { it.id })
-        assertEquals("Group A", chapters.first().group)
+        assertEquals(listOf("b", "c"), chapters.readable.map { it.id })
+        assertEquals("Group A", chapters.readable.first().group)
+        assertEquals(listOf("b", "x", "c"), chapters.all.map { it.id })
+        assertEquals("https://x", chapters.all[1].officialUrl)
+        assertEquals(Availability(have = 2, total = 12, official = 1), chapters.missing)
+        assertEquals(1, chapters.removed)
+        assertEquals(mapOf("c" to "Chapters 3 to 9", "" to "Chapters 11 to 12"), chapters.gaps)
         server.takeRequest()
         assertEquals("3", server.takeRequest().requestUrl!!.queryParameter("offset"))
     }
@@ -94,10 +103,10 @@ class MangaDexApiTest {
         }
     }
 
-    private fun chapter(id: String, vol: String?, ch: String, pages: Int, external: Boolean = false): String {
+    private fun chapter(id: String, vol: String?, ch: String, pages: Int, external: Boolean = false, removed: Boolean = false): String {
         val volume = if (vol == null) "null" else "\"$vol\""
         val ext = if (external) "\"https://x\"" else "null"
-        return """{"id":"$id","attributes":{"volume":$volume,"chapter":"$ch","title":null,"pages":$pages,"externalUrl":$ext},""" +
+        return """{"id":"$id","attributes":{"volume":$volume,"chapter":"$ch","title":null,"pages":$pages,"externalUrl":$ext,"isUnavailable":$removed},""" +
             """"relationships":[{"id":"g","type":"scanlation_group","attributes":{"name":"Group A"}}]}"""
     }
 

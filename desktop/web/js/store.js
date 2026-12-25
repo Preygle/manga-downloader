@@ -2,7 +2,7 @@
 import { mangaBeats, merge, normalize, progressBeats } from "./syncdata.js";
 
 const KEYS = { data: "library", settings: "settings" };
-const DEFAULTS = { language: "en", dataSaver: false, suggestive: true, erotica: false, mode: "vertical", width: 100 };
+const DEFAULTS = { language: "en", dataSaver: false, suggestive: true, erotica: false, mode: "vertical", width: 100, completeOnly: true };
 
 const load = (key, fallback) => {
   try {

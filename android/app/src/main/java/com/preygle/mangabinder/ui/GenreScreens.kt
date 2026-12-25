@@ -54,10 +54,12 @@ import com.preygle.mangabinder.AppContainer
 import com.preygle.mangabinder.data.Genre
 import com.preygle.mangabinder.data.ListOrder
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
@@ -117,7 +119,7 @@ class GenreViewModel(private val c: AppContainer, genreId: String) : ViewModel()
     val query = _query.asStateFlow()
     val results = PagedLoader(viewModelScope, c) { filters, offset ->
         val q = _query.value
-        c.api.byGenre(q.ids, q.matchAll, q.order, filters, offset)
+        c.api.byGenre(q.ids, q.matchAll, q.order, filters, offset, 60)
     }
 
     init {
@@ -129,6 +131,8 @@ class GenreViewModel(private val c: AppContainer, genreId: String) : ViewModel()
     }
 
     fun setOrder(order: ListOrder) = _query.update { it.copy(order = order) }
+    val completeOnly = c.settings.settings.map { it.completeOnly }.stateIn(viewModelScope, SharingStarted.Eagerly, true)
+    fun setCompleteOnly(on: Boolean) = viewModelScope.launch { c.settings.update { it.copy(completeOnly = on) } }
     fun setMatchAll(all: Boolean) = _query.update { it.copy(matchAll = all) }
     /** Adds or removes a genre; the last one stays. */
     fun toggle(id: String) = _query.update { q ->
@@ -144,6 +148,7 @@ fun GenreResultsScreen(container: AppContainer, genreId: String, onOpenManga: (S
     val query by vm.query.collectAsStateWithLifecycle()
     val state by vm.results.state.collectAsStateWithLifecycle()
     val selected = query.ids.mapNotNull(container.genres::byId)
+    val completeOnly by vm.completeOnly.collectAsStateWithLifecycle()
     var picking by remember { mutableStateOf(false) }
 
     Scaffold(
@@ -161,6 +166,7 @@ fun GenreResultsScreen(container: AppContainer, genreId: String, onOpenManga: (S
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 OrderChip(query.order, vm::setOrder)
+                FilterChip(completeOnly, onClick = { vm.setCompleteOnly(!completeOnly) }, label = { Text("All chapters") })
                 if (selected.size > 1) {
                     FilterChip(query.matchAll, onClick = { vm.setMatchAll(true) }, label = { Text("All of") })
                     FilterChip(!query.matchAll, onClick = { vm.setMatchAll(false) }, label = { Text("Any of") })

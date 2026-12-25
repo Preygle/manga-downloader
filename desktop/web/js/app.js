@@ -1,5 +1,6 @@
 // MangaBinder's pages, picked by the address after #.
 import { AccountError, accountsEnabled, initAccount, onState, sendPasswordReset, signIn, signOut, state as account, sync } from "./account.js";
+import { officialSite } from "./catalog.js";
 import * as dex from "./mangadex.js";
 import { call, genres, LANGUAGES, ORDERS } from "./mangadex.js";
 import { reader } from "./reader.js";
@@ -30,8 +31,8 @@ function home(el) {
     const section = h("div");
     const load = () => {
       section.replaceChildren(shelf(name, [spinner()], `#/browse/${order}`));
-      dex.list({ order, limit: 20 }).then(
-        (r) => section.replaceChildren(shelf(name, r.items.map((m) => card(m)), `#/browse/${order}`)),
+      dex.list({ order }).then(
+        (r) => section.replaceChildren(shelf(name, r.items.slice(0, 20).map((m) => card(m)), `#/browse/${order}`)),
         (e) => section.replaceChildren(shelf(name, [status(e.message, load)])));
     };
     load();
@@ -95,6 +96,7 @@ async function genre(el, [ids], params) {
         h("button", { class: "chip", "aria-pressed": String(!any), onclick: () => to(chosen, { any: false }) }, "All of"),
         h("button", { class: "chip", "aria-pressed": String(any), onclick: () => to(chosen, { any: true }) }, "Any of"),
         chosen.map((g) => h("button", { class: "chip on", title: `Remove ${g.name}`, onclick: () => to(toggle(g)) }, g.name, icon("close")))],
+      h("button", { class: "chip", "aria-pressed": String(settings.completeOnly), title: "Leave out manga with chapters missing", onclick: () => { setSetting("completeOnly", !settings.completeOnly); show(); } }, "All chapters"),
       h("button", { class: "chip", onclick: pick }, "+ Combine genres")),
     endlessGrid((offset) => dex.list({ tags: chosen.map((g) => g.id), any, order, offset }),
       chosen.length > 1 && !any ? "Nothing is in all of these genres. Try “Any of”, or fewer genres." : "Nothing matches your language and content settings."));
@@ -125,7 +127,8 @@ function showDetails(el, manga) {
   const read = h("a", { class: "button primary", hidden: true });
   const all = h("button", { hidden: true, onclick: () => confirm(`Download ${missing().length} chapters to this PC?`) && startDownload(manga, missing()) }, "Download all");
   const list = h("div", null, spinner());
-  let chapters = [];
+  let known = null; // everything about the chapters, once loaded
+  let chapters = []; // those that can be read here
   let have = new Set();
   const missing = () => chapters.filter((c) => !have.has(c.id));
 
@@ -139,7 +142,9 @@ function showDetails(el, manga) {
         manga.description && text, manga.description.length > 400 && h("button", { class: "plain more", onclick: (e) => { text.classList.toggle("open"); e.target.textContent = text.classList.contains("open") ? "Show less" : "Show more"; } }, "Show more"))),
     list);
 
+  const gap = (range) => range && h("p", { class: "gap" }, `${range} missing`);
   const row = (c) => {
+    if (c.officialUrl) return h("div", { class: "chapter" }, h("a", { href: c.officialUrl, onclick: (e) => { e.preventDefault(); call("/open", { url: c.officialUrl }); } }, h("span", null, c.label), h("small", { class: "official" }, `Opens ${officialSite(c.officialUrl)} ↗`)));
     const p = progressOf(c.id);
     const done = p && p.page >= p.pages - 1;
     return h("div", { class: `chapter${done ? " read" : ""}` },
@@ -150,6 +155,8 @@ function showDetails(el, manga) {
     const fav = isFavorite(manga.id);
     heart.replaceChildren(icon("heart"), fav ? "In library" : "Add to library");
     heart.classList.toggle("on", fav);
+    if (!known) return;
+    list.replaceChildren(missingNotice(manga, known), ...volumes());
     if (!chapters.length) return;
     // Continue where the last chapter was left, or with the one after it
     const last = latestProgress(manga.id);
@@ -159,22 +166,22 @@ function showDetails(el, manga) {
     read.textContent = at < 0 ? "Start reading" : `Continue ${target.label.split(":")[0]}`;
     read.hidden = false;
     all.hidden = !missing().length;
-    list.replaceChildren(...dex.byVolume(chapters).map(([volume, items]) => {
-      const rest = items.filter((c) => !have.has(c.id));
-      return h("section", { class: "volume" },
-        h("div", { class: "row-head" }, h("h2", null, volume ? `Volume ${volume}` : "No volume"), h("span", null, `${items.length} chapters`),
-          rest.length > 0 && h("button", { class: "plain", title: "Download these chapters", onclick: () => startDownload(manga, rest) }, icon("downloads"))),
-        items.map(row));
-    }));
   };
+  const volumes = () => [...dex.byVolume(known.all).map(([volume, items]) => {
+    const rest = items.filter((c) => !c.officialUrl && !have.has(c.id));
+    return h("section", { class: "volume" },
+      h("div", { class: "row-head" }, h("h2", null, volume ? `Volume ${volume}` : "No volume"), h("span", null, `${items.length} chapter${items.length === 1 ? "" : "s"}`),
+        rest.length > 0 && h("button", { class: "plain", title: "Download these chapters", onclick: () => startDownload(manga, rest) }, icon("downloads"))),
+      items.map((c) => [gap(known.gaps[c.id]), row(c)]));
+  }), gap(known.gaps[""]) ?? ""];
   const checkSaved = async () => {
     if (!chapters.length) return;
     const r = await call("/download/have", { title: manga.title, chapters: chapters.map((c) => ({ id: c.id, name: dex.fileName(c) })) }).catch(() => null);
     if (r) have = new Set(r.have), draw();
   };
   const load = () => dex.chapters(manga.id).then((r) => {
-    chapters = r;
-    if (!r.length) return list.replaceChildren(status("MangaDex has no readable chapters of this in your language. Licensed series are often only on the publisher's own site."));
+    known = r;
+    chapters = r.readable;
     draw();
     checkSaved();
   }, (e) => list.replaceChildren(status(e.message, load)));
@@ -182,6 +189,17 @@ function showDetails(el, manga) {
   load();
   const stops = [onChange(draw), onDownloads(checkSaved)];
   return () => stops.forEach((s) => s());
+}
+
+/** Says plainly that chapters are missing, why, and where to read them officially. */
+function missingNotice(manga, { missing, removed, readable }) {
+  if (!missing && readable.length) return "";
+  const { have, total, official } = missing ?? { have: 0, total: 0, official: 0 };
+  const why = removed ? `MangaDex had to remove ${removed} chapters at the publisher's request.`
+    : official ? "The others are only on the publisher's own sites." : "Nobody has shared the others on MangaDex in your language.";
+  return h("div", { class: "banner missing" }, h("strong", null, have ? `${have} of ${total} chapters can be read here` : "No chapters to read here"),
+    h("p", null, why, official ? ` ${official} open on an official site, where some may need an account or payment.` : ""),
+    manga.officialUrl && h("button", { class: "primary", onclick: () => call("/open", { url: manga.officialUrl }) }, "Official release"));
 }
 
 function tagLinks(tags) {
@@ -339,6 +357,7 @@ function accountPage(el) {
   el.append(
     h("section", { class: "panel" }, h("h2", null, "Browsing and reading"),
       h("label", null, "Chapter language", h("select", { onchange: (e) => setSetting("language", e.target.value) }, Object.entries(LANGUAGES).map(([v, n]) => h("option", { value: v, selected: v === settings.language }, n)))),
+      check("completeOnly", "Only list manga with all their chapters", "Publishers have had many popular series removed from MangaDex. Search still finds those, and shows how much is there."),
       check("suggestive", "Show suggestive content", "Fan service and similar"),
       check("erotica", "Show mature content (18+)", "Erotica-rated titles. Explicit titles are never shown."),
       check("dataSaver", "Data saver", "Smaller, compressed pages when reading and downloading")),

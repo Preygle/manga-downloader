@@ -58,6 +58,21 @@ Reader keys: `Space`/`Page Down` next, arrows turn pages, `N`/`P` next or previo
 Both apps have a guide to 73 genres, themes and formats, each with a short explanation and a cover that shows what
 it's about. Combine several and choose whether titles need **all of** them or **any of** them.
 
+## Why some manga have no chapters
+
+The apps read from [MangaDex](https://mangadex.org), a community-run library. Publishers have had it remove
+about 222,000 English chapters, so many famous series there have only a few chapters, or none.
+
+- **Lists show complete manga.** Home, genres and *See all* leave out titles with chapters missing. A weekly
+  [catalog job](.github/workflows/catalog.yml) counts the chapters of every manga to know which those are. Turn it off
+  in Settings, or with **All chapters** on a genre's page.
+- **Search finds everything** and shows how much is there, for example *12 of 200 chapters*.
+- **Missing chapters are named** in the chapter list, and the reader tells you before it skips any.
+- **Official chapters** that MangaDex links to (MANGA Plus, Manga UP!, K MANGA…) are listed too and open in your browser.
+  Some need an account or payment.
+
+The count is for English. In other chapter languages the lists show everything, and each manga's page still tells what's missing.
+
 ## Accounts and sync
 
 Create an account with a username and password in either app (**Account**), then sign in to the same one in the other.

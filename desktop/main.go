@@ -12,10 +12,10 @@ import (
 	"io/fs"
 	"net"
 	"net/http"
+	"net/url"
 	"os"
 	"os/exec"
 	"path/filepath"
-	"regexp"
 	"runtime/debug"
 	"strings"
 	"sync"
@@ -129,6 +129,7 @@ func newHandler(host string, web fs.FS, downloads *downloader) http.Handler {
 	data := http.NewServeMux()
 	data.HandleFunc("GET /api/", dex.serveAPI)
 	data.HandleFunc("GET /img", dex.serveImage)
+	data.HandleFunc("GET /catalog", newCatalog().serve)
 	data.HandleFunc("GET /config", func(rw http.ResponseWriter, r *http.Request) {
 		writeJSON(rw, map[string]string{
 			"version": version, "downloads": downloads.dir,
@@ -177,18 +178,27 @@ func newHandler(host string, web fs.FS, downloads *downloader) http.Handler {
 	})
 }
 
-var externalLink = regexp.MustCompile(`^https://mangadex\.org/title/[0-9a-f-]{36}$`)
+// webLink accepts only plain https addresses, so nothing else can be started through the browser handler.
+func webLink(address string) (string, bool) {
+	u, err := url.Parse(address)
+	if err != nil || u.Scheme != "https" || u.Hostname() == "" || u.User != nil || strings.ContainsAny(address, "\"'<>|^`\\ \t\r\n") {
+		return "", false
+	}
+	return u.String(), true
+}
 
-// serveOpenLink opens a title's MangaDex page in the default browser.
+// serveOpenLink opens a title's MangaDex page, or a chapter on an official site, in the default browser.
 func serveOpenLink(rw http.ResponseWriter, r *http.Request) {
 	var request struct {
 		URL string `json:"url"`
 	}
-	if err := readJSON(r, &request); err != nil || !externalLink.MatchString(request.URL) {
-		writeError(rw, http.StatusBadRequest, "not a MangaDex title")
+	err := readJSON(r, &request)
+	link, ok := webLink(request.URL)
+	if err != nil || !ok {
+		writeError(rw, http.StatusBadRequest, "not a web address")
 		return
 	}
-	exec.Command("rundll32.exe", "url.dll,FileProtocolHandler", request.URL).Start()
+	exec.Command("rundll32.exe", "url.dll,FileProtocolHandler", link).Start()
 	writeJSON(rw, map[string]bool{"ok": true})
 }
 

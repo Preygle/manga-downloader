@@ -10,6 +10,7 @@ import coil3.request.crossfade
 import com.preygle.mangabinder.account.FirebaseClient
 import com.preygle.mangabinder.account.FirebaseConfig
 import com.preygle.mangabinder.account.SyncManager
+import com.preygle.mangabinder.data.Catalog
 import com.preygle.mangabinder.data.GenreGuide
 import com.preygle.mangabinder.data.Library
 import com.preygle.mangabinder.data.MangaDexApi
@@ -46,9 +47,11 @@ class AppContainer(context: Context) {
     val exporter = Exporter(context, library)
     val updater = Updater(context, http, BuildConfig.VERSION_NAME)
     val genres = GenreGuide(context)
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
+    val catalog = Catalog(http, context.filesDir, scope)
 
     private val firebase = FirebaseConfig(BuildConfig.FIREBASE_API_KEY, BuildConfig.FIREBASE_PROJECT_ID, BuildConfig.FIREBASE_TEST_HOST)
-    val sync = SyncManager(context, FirebaseClient(http, firebase), db, CoroutineScope(SupervisorJob() + Dispatchers.Main), firebase.enabled)
+    val sync = SyncManager(context, FirebaseClient(http, firebase), db, scope, firebase.enabled)
 
     companion object {
         const val REPO_URL = "https://github.com/Preygle/manga-downloader"

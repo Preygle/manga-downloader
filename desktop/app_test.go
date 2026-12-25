@@ -85,6 +85,59 @@ func TestAllowedImages(t *testing.T) {
 	}
 }
 
+func TestWebLinks(t *testing.T) {
+	for address, want := range map[string]bool{
+		"https://mangaplus.shueisha.co.jp/viewer/1000486": true,
+		"https://global.manga-up.com/manga/1/2?a=b&c=d":   true,
+		"http://example.com/":                             false,
+		"file:///C:/Windows/System32/calc.exe":            false,
+		"https://user@example.com/":                       false,
+		"https://example.com/\" & calc":                   false,
+		"calc.exe":                                        false,
+	} {
+		if _, ok := webLink(address); ok != want {
+			t.Errorf("%s: want %v", address, want)
+		}
+	}
+}
+
+func TestCatalogIsKeptAndRefreshed(t *testing.T) {
+	reply, requests := `{"v":1,"at":"first"}`, 0
+	server := httptest.NewServer(http.HandlerFunc(func(rw http.ResponseWriter, r *http.Request) {
+		requests++
+		if reply == "" {
+			rw.WriteHeader(500)
+			return
+		}
+		io.WriteString(rw, reply)
+	}))
+	defer server.Close()
+	c := &catalog{url: server.URL, file: filepath.Join(t.TempDir(), "sub", "catalog.json"), client: server.Client()}
+	get := func() string {
+		body, err := c.get(context.Background())
+		if err != nil {
+			return err.Error()
+		}
+		return string(body)
+	}
+	if first := reply; get() != first || get() != first || requests != 1 {
+		t.Fatalf("expected one download, got %d", requests)
+	}
+	old := time.Now().Add(-48 * time.Hour)
+	os.Chtimes(c.file, old, old)
+	reply = `{"v":1,"at":"second"}`
+	if get() != reply {
+		t.Error("an old catalog wasn't refreshed")
+	}
+	os.Chtimes(c.file, old, old)
+	second := reply
+	for _, reply = range []string{"", "<html>not a catalog"} {
+		if get() != second {
+			t.Error("the kept catalog wasn't used when the download failed")
+		}
+	}
+}
+
 func TestSafeName(t *testing.T) {
 	for in, want := range map[string]string{
 		`Re:ZERO / "Start"?`: `Re_ZERO _ _Start__`, "..": "_", "Con": "_Con", "Title...": "Title", "進撃の巨人": "進撃の巨人",

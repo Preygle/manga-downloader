@@ -24,6 +24,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.automirrored.filled.OpenInNew
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Download
 import androidx.compose.material.icons.filled.ErrorOutline
@@ -34,6 +35,7 @@ import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.AssistChip
 import androidx.compose.material3.Button
+import androidx.compose.material3.Card
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
@@ -73,12 +75,15 @@ import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.compose.viewModel
 import coil3.compose.AsyncImage
 import com.preygle.mangabinder.AppContainer
+import com.preygle.mangabinder.data.Availability
 import com.preygle.mangabinder.data.Chapter
+import com.preygle.mangabinder.data.ChapterList
 import com.preygle.mangabinder.data.Manga
 import com.preygle.mangabinder.data.db.ChapterDownload
 import com.preygle.mangabinder.data.db.DownloadState
 import com.preygle.mangabinder.data.db.ReadingProgress
 import com.preygle.mangabinder.data.groupByVolume
+import com.preygle.mangabinder.data.officialSite
 import com.preygle.mangabinder.data.volumeLabel
 import com.preygle.mangabinder.export.ExportFormat
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -92,7 +97,7 @@ import kotlinx.coroutines.launch
 class DetailsViewModel(private val c: AppContainer, val mangaId: String) : ViewModel() {
     private val _manga = MutableStateFlow<UiState<Manga>>(UiState.Loading)
     val manga = _manga.asStateFlow()
-    private val _chapters = MutableStateFlow<UiState<List<Chapter>>>(UiState.Loading)
+    private val _chapters = MutableStateFlow<UiState<ChapterList>>(UiState.Loading)
     val chapters = _chapters.asStateFlow()
 
     val downloads = c.db.downloads().observeForManga(mangaId).map { list -> list.associateBy { it.chapterId } }
@@ -126,7 +131,7 @@ class DetailsViewModel(private val c: AppContainer, val mangaId: String) : ViewM
                     val offline = c.db.downloads().done(mangaId).map {
                         Chapter(it.chapterId, mangaId, it.volume, it.number, it.title, it.pagesTotal, null, null)
                     }
-                    _chapters.value = if (offline.isNotEmpty()) UiState.Ready(com.preygle.mangabinder.data.dedupeChapters(offline))
+                    _chapters.value = if (offline.isNotEmpty()) UiState.Ready(ChapterList(com.preygle.mangabinder.data.dedupeChapters(offline)))
                     else UiState.Error(e.userMessage())
                 }
         }
@@ -225,7 +230,7 @@ fun DetailsScreen(
             UiState.Loading -> Loading(Modifier.padding(padding))
             is UiState.Error -> ErrorMessage(m.message, vm::load, Modifier.padding(padding))
             is UiState.Ready -> {
-                val chapterList = (chapters as? UiState.Ready)?.data.orEmpty()
+                val chapterList = (chapters as? UiState.Ready)?.data?.readable.orEmpty()
                 val resume = remember(chapterList, progress) { resumeTarget(chapterList, progress) }
                 LazyColumn(Modifier.fillMaxSize(), contentPadding = padding) {
                     item { Header(m.data) }
@@ -254,25 +259,17 @@ fun DetailsScreen(
                         UiState.Loading -> item { Loading(Modifier.height(160.dp)) }
                         is UiState.Error -> item { ErrorMessage(ch.message, vm::load, Modifier.height(220.dp)) }
                         is UiState.Ready -> {
-                            if (ch.data.isEmpty()) item {
-                                Column(
-                                    Modifier.fillMaxWidth().padding(24.dp),
-                                    horizontalAlignment = Alignment.CenterHorizontally,
-                                ) {
-                                    EmptyMessage(
-                                        "No chapters to read here",
-                                        "MangaDex has no readable chapters of this manga in your language. " +
-                                            "Licensed series are often only on the official publisher's site, " +
-                                            "which MangaDex links to.",
-                                        Modifier.height(180.dp),
-                                    )
-                                    OutlinedButton(onClick = { uriHandler.openUri("https://mangadex.org/title/$mangaId") }) {
-                                        Text("Open on MangaDex")
-                                    }
-                                }
+                            val list = ch.data
+                            if (list.missing != null || list.readable.isEmpty()) item {
+                                MissingChapters(
+                                    list.missing ?: Availability(0, 0, 0), list.removed,
+                                    onOfficial = m.data.officialUrl?.let { { uriHandler.openUri(it) } },
+                                    onMangaDex = { uriHandler.openUri("https://mangadex.org/title/$mangaId") },
+                                )
                             }
-                            groupByVolume(ch.data).forEach { (volume, list) ->
-                                item(key = "vol-$volume") {
+                            groupByVolume(list.all).forEach { (volume, everything) ->
+                                val list = everything.filter { it.officialUrl == null }
+                                if (list.isNotEmpty()) item(key = "vol-$volume") {
                                     VolumeHeader(
                                         label = volumeLabel(volume),
                                         chapters = list,
@@ -284,8 +281,11 @@ fun DetailsScreen(
                                         },
                                     )
                                 }
-                                items(list, key = { it.id }) { chapter ->
-                                    ChapterRow(
+                                items(everything, key = { it.id }) { chapter ->
+                                    ch.data.gaps[chapter.id]?.let { GapRow(it) }
+                                    val official = chapter.officialUrl
+                                    if (official != null) OfficialRow(chapter, official) { uriHandler.openUri(official) }
+                                    else ChapterRow(
                                         chapter = chapter,
                                         download = downloads[chapter.id],
                                         progress = progress[chapter.id],
@@ -299,6 +299,7 @@ fun DetailsScreen(
                                     )
                                 }
                             }
+                            ch.data.gaps[""]?.let { item { GapRow(it) } }
                         }
                     }
                 }
@@ -315,6 +316,58 @@ fun DetailsScreen(
                     )
                 }
             }
+        }
+    }
+}
+
+/** Says plainly that chapters are missing, why, and where to read them officially. */
+@Composable
+private fun MissingChapters(missing: Availability, removed: Int, onOfficial: (() -> Unit)?, onMangaDex: () -> Unit) {
+    Card(Modifier.fillMaxWidth().padding(16.dp)) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text(
+                if (missing.have > 0) "${missing.have} of ${missing.total} chapters can be read here" else "No chapters to read here",
+                style = MaterialTheme.typography.titleMedium,
+            )
+            Text(
+                when {
+                    removed > 0 -> "MangaDex had to remove $removed chapters at the publisher's request."
+                    missing.official > 0 -> "The others are only on the publisher's own sites."
+                    else -> "Nobody has shared the others on MangaDex in your language."
+                } + if (missing.official > 0) " ${missing.official} open on an official site, where some may need an account or payment." else "",
+                style = MaterialTheme.typography.bodyMedium,
+            )
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                if (onOfficial != null) Button(onClick = onOfficial) { Text("Official release") }
+                OutlinedButton(onClick = onMangaDex) { Text("Open on MangaDex") }
+            }
+        }
+    }
+}
+
+@Composable
+private fun GapRow(range: String) {
+    Text(
+        "$range missing",
+        style = MaterialTheme.typography.labelMedium,
+        color = MaterialTheme.colorScheme.error,
+        modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp),
+    )
+}
+
+/** A chapter that opens in the browser, on the publisher's site. */
+@Composable
+private fun OfficialRow(chapter: Chapter, url: String, onOpen: () -> Unit) {
+    Row(
+        Modifier.fillMaxWidth().clickable(onClick = onOpen).padding(start = 16.dp, end = 4.dp, top = 6.dp, bottom = 6.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Column(Modifier.weight(1f)) {
+            Text(chapter.label, style = MaterialTheme.typography.bodyLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text("On ${officialSite(url)}", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary)
+        }
+        Box(Modifier.size(48.dp), contentAlignment = Alignment.Center) {
+            Icon(Icons.AutoMirrored.Filled.OpenInNew, "Opens in the browser", tint = MaterialTheme.colorScheme.onSurfaceVariant)
         }
     }
 }
@@ -417,7 +470,7 @@ private fun VolumeHeader(
         Column(Modifier.weight(1f)) {
             Text(label, style = MaterialTheme.typography.titleSmall)
             Text(
-                "${chapters.size} chapters" + if (done > 0) " · $done downloaded" else "",
+                "${chapters.size} ${if (chapters.size == 1) "chapter" else "chapters"}" + if (done > 0) " · $done downloaded" else "",
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
