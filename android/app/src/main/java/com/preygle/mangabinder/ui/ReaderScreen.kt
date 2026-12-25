@@ -5,6 +5,7 @@ import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.background
+import androidx.compose.foundation.gestures.animateScrollBy
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.gestures.calculatePan
@@ -48,6 +49,7 @@ import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
@@ -70,13 +72,17 @@ import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.compose.viewModel
 import coil3.compose.AsyncImage
 import com.preygle.mangabinder.AppContainer
+import com.preygle.mangabinder.MainActivity
 import com.preygle.mangabinder.data.AppSettings
 import com.preygle.mangabinder.data.Chapter
 import com.preygle.mangabinder.data.ReaderMode
 import com.preygle.mangabinder.data.db.DownloadState
 import com.preygle.mangabinder.data.db.ReadingProgress
 import com.preygle.mangabinder.data.dedupeChapters
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.asStateFlow
@@ -170,6 +176,7 @@ fun ReaderScreen(container: AppContainer, mangaId: String, chapterId: String, on
                 ChapterReader(
                     chapter = s.data,
                     mode = settings.readerMode,
+                    volumeKeys = settings.volumeKeys,
                     overlay = overlay,
                     onToggleOverlay = { overlay = !overlay },
                     onPageChange = { page -> vm.saveProgress(s.data.chapter, page, s.data.pages.size) },
@@ -188,6 +195,7 @@ fun ReaderScreen(container: AppContainer, mangaId: String, chapterId: String, on
 private fun ChapterReader(
     chapter: ReaderChapter,
     mode: ReaderMode,
+    volumeKeys: Boolean,
     overlay: Boolean,
     onToggleOverlay: () -> Unit,
     onPageChange: (Int) -> Unit,
@@ -215,6 +223,41 @@ private fun ChapterReader(
                 if (!listState.canScrollForward && pages.isNotEmpty()) pages.lastIndex else listState.firstVisibleItemIndex
             } else pagerState.currentPage
         }.debounce(400).collect { onPageChange(it.coerceIn(0, pages.lastIndex)) }
+    }
+
+    // Volume keys: down moves on, up goes back; past the last page, down opens the next chapter
+    val activity = LocalView.current.context as MainActivity
+    val keys = remember { Channel<Boolean>(Channel.CONFLATED) }
+    DisposableEffect(volumeKeys, vertical) {
+        val handler = { down: Boolean, held: Boolean ->
+            val moving = if (vertical) listState.isScrollInProgress else pagerState.isScrollInProgress
+            if (!held || !moving) keys.trySend(down)
+            Unit
+        }
+        if (volumeKeys) activity.onVolumeKey = handler
+        onDispose { if (activity.onVolumeKey === handler) activity.onVolumeKey = null }
+    }
+    val hideOverlay by rememberUpdatedState { if (overlay) onToggleOverlay() }
+    val openNext by rememberUpdatedState { next?.let(onOpen); Unit }
+    LaunchedEffect(vertical) {
+        for (down in keys) {
+            hideOverlay()
+            val atEnd = if (vertical) !listState.canScrollForward else pagerState.currentPage >= pages.lastIndex
+            if (down && atEnd) {
+                openNext()
+                continue
+            }
+            try {
+                if (vertical) {
+                    val step = listState.layoutInfo.viewportSize.height * 0.85f
+                    listState.animateScrollBy(if (down) step else -step)
+                } else {
+                    pagerState.animateScrollToPage((pagerState.currentPage + if (down) 1 else -1).coerceAtLeast(0))
+                }
+            } catch (e: CancellationException) {
+                ensureActive() // a finger took over the scroll: keep listening for keys
+            }
+        }
     }
 
     if (vertical) {

@@ -20,6 +20,7 @@ import sys
 import threading
 import webbrowser
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
 from urllib.parse import parse_qs, unquote, urlparse
 
 from mangabinder import REPO_URL, __version__
@@ -32,6 +33,7 @@ SERVED_TYPES = {".pdf": "application/pdf", ".cbz": "application/vnd.comicbook+zi
 MAX_LOG_LINES = 2000
 PROGRESS_RE = re.compile(r"\d+%\|")  # tqdm progress bar lines
 DEFAULT_THREADS = 16
+LOGO = Path(__file__).with_name("logo.png")
 
 LIBRARY = os.getcwd()  # set by serve()
 ALLOW_IP_HOSTS = False  # set by serve() when listening beyond loopback
@@ -267,6 +269,8 @@ class Handler(BaseHTTPRequestHandler):
         if url.path == "/":
             page = PAGE.replace("{{VERSION}}", __version__).replace("{{REPO_URL}}", REPO_URL)
             return self._send(200, page.encode("utf-8"), "text/html; charset=utf-8")
+        if url.path == "/logo.png":
+            return self._send(200, LOGO.read_bytes(), "image/png")
         if url.path == "/api/status":
             since = parse_qs(url.query).get("v", ["-1"])[0]
             return self._send(200, JOB.snapshot(int(since) if since.lstrip("-").isdigit() else -1))
@@ -430,7 +434,7 @@ PAGE = r"""<!doctype html>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>MangaBinder</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='3' y='3' width='26' height='26' rx='6' fill='%233b5bdb'/%3E%3Cpath d='M10 9h5v14h-5zM17 9h5v14h-5z' fill='white'/%3E%3C/svg%3E">
+<link rel="icon" type="image/png" href="/logo.png">
 <style>
   :root {
     --bg: #f4f5f7; --card: #ffffff; --text: #1d2330; --muted: #677084; --border: #dde1e8;
@@ -449,8 +453,7 @@ PAGE = r"""<!doctype html>
          font: 14px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; }
   main { max-width: 1000px; margin: 0 auto; padding: 24px 16px 40px; display: grid; gap: 16px; }
   header { display: flex; align-items: center; gap: 12px; }
-  .logo { width: 40px; height: 40px; border-radius: 10px; background: var(--accent); flex: none;
-          display: grid; place-items: center; }
+  .logo { width: 48px; height: 48px; flex: none; }
   h1 { font-size: 20px; margin: 0; }
   h2 { font-size: 15px; margin: 0 0 12px; }
   .sub { color: var(--muted); margin: 0; }
@@ -503,8 +506,7 @@ PAGE = r"""<!doctype html>
 <body>
 <main>
   <header>
-    <div class="logo"><svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true">
-      <path d="M3 3h7v16H3zM12 3h7v16h-7z" fill="white"/></svg></div>
+    <img class="logo" src="/logo.png" alt="">
     <div>
       <h1>MangaBinder</h1>
       <p class="sub">Download chapters, convert them to PDF, bind volumes and export CBZ.</p>

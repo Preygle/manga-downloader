@@ -52,6 +52,7 @@ jobs:
         run: >
           pyinstaller --noconfirm --clean --onefile --console --name mangabinder
           --icon packaging/icon.ico --collect-all pypdfium2 --collect-all pypdfium2_raw
+          --collect-data mangabinder
           packaging/entry.py
       - name: Smoke test
         run: |

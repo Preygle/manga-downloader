@@ -205,6 +205,13 @@ fun SettingsScreen(container: AppContainer, onBack: () -> Unit) {
                 }
             }
             item {
+                SwitchRow(
+                    "Scroll with the volume keys",
+                    "While reading. If music, a video or a call is playing, the keys change the volume as usual.",
+                    settings.volumeKeys,
+                ) { on -> update { it.copy(volumeKeys = on) } }
+            }
+            item {
                 SwitchRow("Data saver", "Smaller, compressed pages when reading and downloading", settings.dataSaver) { on ->
                     update { it.copy(dataSaver = on) }
                 }

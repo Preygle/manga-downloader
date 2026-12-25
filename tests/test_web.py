@@ -41,6 +41,8 @@ def request(url, body=None, headers=None):
 def test_page_and_library(server):
     status, body = request(server + "/")
     assert status == 200 and b"MangaBinder" in body
+    status, body = request(server + "/logo.png")
+    assert status == 200 and body.startswith(b"\x89PNG")
     status, body = request(server + "/api/library")
     library = json.loads(body)["library"]
     assert [item["folder"] for item in library] == ["example.com"]

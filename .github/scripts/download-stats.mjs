@@ -39,8 +39,12 @@ async function api(url) {
 }
 
 // --- Check out the stats branch (created on the first run) ---------------------------------------
-git("config", "--global", "user.name", "github-actions[bot]");
-git("config", "--global", "user.email", "41898282+github-actions[bot]@users.noreply.github.com");
+// Commit as the Actions bot through the environment, never `git config`: running this script on a
+// developer's PC must not change their own git identity.
+for (const role of ["AUTHOR", "COMMITTER"]) {
+  process.env[`GIT_${role}_NAME`] = "github-actions[bot]";
+  process.env[`GIT_${role}_EMAIL`] = "41898282+github-actions[bot]@users.noreply.github.com";
+}
 if (git("ls-remote", "--heads", "origin", branch)) {
   git("fetch", "--depth=1", "origin", `${branch}:refs/remotes/origin/${branch}`);
   git("worktree", "add", "--detach", dir, `origin/${branch}`);

@@ -1,8 +1,10 @@
 package com.preygle.mangabinder
 
 import android.Manifest
+import android.media.AudioManager
 import android.os.Build
 import android.os.Bundle
+import android.view.KeyEvent
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
@@ -64,6 +66,10 @@ private val tabs = listOf(
 )
 
 class MainActivity : ComponentActivity() {
+    /** Set by the reader while it's on screen: called with (volume down?, key held?) instead of changing the volume. */
+    var onVolumeKey: ((down: Boolean, held: Boolean) -> Unit)? = null
+    private var readerHasVolumeKey = false
+
     private val notificationPermission = registerForActivityResult(ActivityResultContracts.RequestPermission()) {}
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -75,6 +81,24 @@ class MainActivity : ComponentActivity() {
         }
         lifecycleScope.launch { container.updater.check() }
         setContent { MangaBinderTheme { App(container) } }
+    }
+
+    override fun dispatchKeyEvent(event: KeyEvent): Boolean {
+        val down = event.keyCode == KeyEvent.KEYCODE_VOLUME_DOWN
+        if (!down && event.keyCode != KeyEvent.KEYCODE_VOLUME_UP) return super.dispatchKeyEvent(event)
+        // Decided when the key goes down and kept until it is released, so one press never does both
+        if (event.action == KeyEvent.ACTION_DOWN && event.repeatCount == 0) {
+            readerHasVolumeKey = onVolumeKey != null && !soundInUse()
+        }
+        if (!readerHasVolumeKey) return super.dispatchKeyEvent(event)
+        if (event.action == KeyEvent.ACTION_DOWN) onVolumeKey?.invoke(down, event.repeatCount > 0)
+        return true
+    }
+
+    /** Music or a video is playing (in any app), or there's a call: the volume keys belong to that. */
+    private fun soundInUse(): Boolean {
+        val audio = getSystemService(AudioManager::class.java)
+        return audio.isMusicActive || audio.mode != AudioManager.MODE_NORMAL
     }
 }
 

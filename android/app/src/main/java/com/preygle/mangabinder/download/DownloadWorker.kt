@@ -107,7 +107,7 @@ class DownloadWorker(context: Context, params: WorkerParameters) : CoroutineWork
             )
         }
         val notification = NotificationCompat.Builder(applicationContext, CHANNEL_ID)
-            .setSmallIcon(R.drawable.ic_launcher_monochrome)
+            .setSmallIcon(R.mipmap.ic_launcher_monochrome)
             .setContentTitle("Downloading manga")
             .setContentText(text)
             .setProgress(total, done, total == 0)
