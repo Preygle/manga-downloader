@@ -91,8 +91,10 @@ jobs:
           MANGABINDER_NO_WINDOW: "1"
         run: |
           $app = Start-Process desktop/bin/MangaBinder-Desktop.exe -PassThru
-          Start-Sleep 3
-          $config = Invoke-RestMethod http://127.0.0.1:47614/config
+          foreach ($i in 1..20) {
+            try { $config = Invoke-RestMethod http://127.0.0.1:47614/config; break } catch { Start-Sleep 1 }
+          }
+          if (-not $config) { throw "the app didn't start" }
           Stop-Process $app
           if ((Select-String -Path src/mangabinder/__init__.py -SimpleMatch $config.version).Count -eq 0) { throw "wrong version $($config.version)" }
       - uses: actions/upload-artifact@v4
