@@ -12,6 +12,7 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Category
 import androidx.compose.material.icons.filled.CollectionsBookmark
 import androidx.compose.material.icons.filled.Download
 import androidx.compose.material.icons.filled.Home
@@ -35,9 +36,12 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.toRoute
 import com.preygle.mangabinder.data.ListOrder
+import com.preygle.mangabinder.ui.AccountScreen
 import com.preygle.mangabinder.ui.BrowseScreen
 import com.preygle.mangabinder.ui.DetailsScreen
 import com.preygle.mangabinder.ui.DownloadsScreen
+import com.preygle.mangabinder.ui.GenreResultsScreen
+import com.preygle.mangabinder.ui.GenresScreen
 import com.preygle.mangabinder.ui.HomeScreen
 import com.preygle.mangabinder.ui.LibraryScreen
 import com.preygle.mangabinder.ui.MangaBinderTheme
@@ -47,10 +51,13 @@ import com.preygle.mangabinder.ui.SettingsScreen
 import kotlinx.serialization.Serializable
 
 @Serializable object HomeRoute
+@Serializable object GenresRoute
 @Serializable object SearchRoute
 @Serializable object LibraryRoute
 @Serializable object DownloadsRoute
 @Serializable object SettingsRoute
+@Serializable object AccountRoute
+@Serializable data class GenreRoute(val genreId: String)
 /** Plain string: enum route arguments are looked up by class name, which R8 renames. */
 @Serializable data class BrowseRoute(val order: String)
 @Serializable data class DetailsRoute(val mangaId: String)
@@ -60,6 +67,7 @@ private data class Tab(val route: Any, val label: String, val icon: ImageVector)
 
 private val tabs = listOf(
     Tab(HomeRoute, "Home", Icons.Default.Home),
+    Tab(GenresRoute, "Genres", Icons.Default.Category),
     Tab(SearchRoute, "Search", Icons.Default.Search),
     Tab(LibraryRoute, "Library", Icons.Default.CollectionsBookmark),
     Tab(DownloadsRoute, "Downloads", Icons.Default.Download),
@@ -81,6 +89,16 @@ class MainActivity : ComponentActivity() {
         }
         lifecycleScope.launch { container.updater.check() }
         setContent { MangaBinderTheme { App(container) } }
+    }
+
+    override fun onStart() {
+        super.onStart()
+        container.sync.start()
+    }
+
+    override fun onStop() {
+        container.sync.stop()
+        super.onStop()
     }
 
     override fun dispatchKeyEvent(event: KeyEvent): Boolean {
@@ -145,12 +163,20 @@ private fun App(container: AppContainer) {
                     onSeeAll = { nav.navigate(BrowseRoute(it.name)) },
                     onSearch = { nav.navigate(SearchRoute) { launchSingleTop = true } },
                     onSettings = { nav.navigate(SettingsRoute) },
+                    onAccount = { nav.navigate(AccountRoute) },
                 )
             }
             composable<SearchRoute> { SearchScreen(container, ::openManga) }
             composable<LibraryRoute> { LibraryScreen(container, ::openManga) }
             composable<DownloadsRoute> { DownloadsScreen(container, ::openManga) }
-            composable<SettingsRoute> { SettingsScreen(container, onBack = { nav.popBackStack() }) }
+            composable<SettingsRoute> {
+                SettingsScreen(container, onAccount = { nav.navigate(AccountRoute) }, onBack = { nav.popBackStack() })
+            }
+            composable<AccountRoute> { AccountScreen(container.sync, onBack = { nav.popBackStack() }) }
+            composable<GenresRoute> { GenresScreen(container, onOpenGenre = { nav.navigate(GenreRoute(it)) }) }
+            composable<GenreRoute> { entry ->
+                GenreResultsScreen(container, entry.toRoute<GenreRoute>().genreId, ::openManga, onBack = { nav.popBackStack() })
+            }
             composable<BrowseRoute> { entry ->
                 BrowseScreen(container, ListOrder.valueOf(entry.toRoute<BrowseRoute>().order), ::openManga, onBack = { nav.popBackStack() })
             }
@@ -160,6 +186,7 @@ private fun App(container: AppContainer) {
                     container,
                     route.mangaId,
                     onRead = { chapterId -> nav.navigate(ReaderRoute(route.mangaId, chapterId)) },
+                    onGenre = { nav.navigate(GenreRoute(it)) },
                     onBack = { nav.popBackStack() },
                 )
             }

@@ -1,3 +1,5 @@
+import java.util.Properties
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.android)
@@ -13,6 +15,16 @@ val appVersionCode: Int = appVersion.split(".").map { it.toInt() }.let { (major,
     major * 10_000 + minor * 100 + patch
 }
 
+// The Firebase project for accounts: environment (CI secrets) or firebase.properties next to the README
+// (see "Accounts and sync" there). Without it the app is built without account features.
+val firebase = Properties().apply {
+    rootDir.resolve("../firebase.properties").takeIf { it.exists() }?.reader()?.use { load(it) }
+}
+val firebaseApiKey: String = System.getenv("MANGABINDER_FIREBASE_API_KEY") ?: firebase.getProperty("apiKey", "")
+val firebaseProjectId: String = System.getenv("MANGABINDER_FIREBASE_PROJECT_ID") ?: firebase.getProperty("projectId", "")
+// Tests only: a stand-in server for Firebase, e.g. http://10.0.2.2:9099 (desktop/testdata/fake_firebase.py)
+val firebaseTestHost: String = System.getenv("MANGABINDER_FIREBASE_TEST_HOST") ?: ""
+
 // Release signing comes from the environment (CI secrets); without it the
 // release build is signed with the debug key so it still installs.
 val releaseKeystore = System.getenv("MANGABINDER_KEYSTORE")
@@ -27,7 +39,14 @@ android {
         targetSdk = 35
         versionCode = appVersionCode
         versionName = appVersion
+        buildConfigField("String", "FIREBASE_API_KEY", "\"$firebaseApiKey\"")
+        buildConfigField("String", "FIREBASE_PROJECT_ID", "\"$firebaseProjectId\"")
+        buildConfigField("String", "FIREBASE_TEST_HOST", "\"$firebaseTestHost\"")
+        manifestPlaceholders["cleartext"] = firebaseTestHost.startsWith("http://")
     }
+
+    // The genre guide is shared with the Windows app
+    sourceSets["main"].assets.srcDir("../../desktop/web/shared")
 
     signingConfigs {
         if (releaseKeystore != null) {

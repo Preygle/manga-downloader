@@ -1,5 +1,6 @@
 package com.preygle.mangabinder.data.db
 
+import androidx.room.ColumnInfo
 import androidx.room.Dao
 import androidx.room.Database
 import androidx.room.Embedded
@@ -10,6 +11,8 @@ import androidx.room.PrimaryKey
 import androidx.room.Query
 import androidx.room.RoomDatabase
 import androidx.room.Upsert
+import androidx.room.migration.Migration
+import androidx.sqlite.db.SupportSQLiteDatabase
 import kotlinx.coroutines.flow.Flow
 
 /** A manga the user saved or downloaded from; a snapshot so it shows offline too. */
@@ -21,6 +24,8 @@ data class LibraryEntry(
     val authors: String,
     val favorite: Boolean = false,
     val addedAt: Long = System.currentTimeMillis(),
+    /** When `favorite` last changed (0 = never), so the newest change wins when devices sync. */
+    @ColumnInfo(defaultValue = "0") val favoriteAt: Long = 0,
 )
 
 enum class DownloadState { QUEUED, DOWNLOADING, DONE, FAILED }
@@ -70,6 +75,12 @@ interface LibraryDao {
 
     @Upsert
     suspend fun upsert(entry: LibraryEntry)
+
+    @Query("SELECT * FROM library")
+    suspend fun all(): List<LibraryEntry>
+
+    @Query("SELECT COALESCE(MAX(favoriteAt), 0) FROM library")
+    fun observeLastChange(): Flow<Long>
 
     @Query(
         """SELECT library.*, (SELECT COUNT(*) FROM downloads d WHERE d.mangaId = library.mangaId AND d.state = 'DONE')
@@ -125,6 +136,12 @@ interface ProgressDao {
     @Upsert
     suspend fun upsert(progress: ReadingProgress)
 
+    @Query("SELECT * FROM progress ORDER BY updatedAt DESC LIMIT :limit")
+    suspend fun recent(limit: Int): List<ReadingProgress>
+
+    @Query("SELECT COALESCE(MAX(updatedAt), 0) FROM progress")
+    fun observeLastChange(): Flow<Long>
+
     @Query("SELECT * FROM progress WHERE chapterId = :chapterId")
     suspend fun get(chapterId: String): ReadingProgress?
 
@@ -141,9 +158,19 @@ interface ProgressDao {
     fun observeContinueReading(): Flow<List<ContinueReading>>
 }
 
-@Database(entities = [LibraryEntry::class, ChapterDownload::class, ReadingProgress::class], version = 1)
+@Database(entities = [LibraryEntry::class, ChapterDownload::class, ReadingProgress::class], version = 2)
 abstract class AppDatabase : RoomDatabase() {
     abstract fun library(): LibraryDao
     abstract fun downloads(): DownloadDao
     abstract fun progress(): ProgressDao
+
+    companion object {
+        /** Adds `favoriteAt`. Manga saved before it existed count as saved when they were added. */
+        val MIGRATION_1_2 = object : Migration(1, 2) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("ALTER TABLE library ADD COLUMN favoriteAt INTEGER NOT NULL DEFAULT 0")
+                db.execSQL("UPDATE library SET favoriteAt = addedAt WHERE favorite = 1")
+            }
+        }
+    }
 }

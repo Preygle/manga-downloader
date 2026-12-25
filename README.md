@@ -1,12 +1,12 @@
 <p align="center">
-  <img src="https://raw.githubusercontent.com/Preygle/manga-downloader/master/docs/logo.png" width="84" alt="MangaBinder logo">
+  <img src="https://raw.githubusercontent.com/Preygle/manga-downloader/master/docs/logo.png" width="150" alt="MangaBinder logo: a golden dragon guarding a glowing orb above an open manga">
 </p>
 
 <h1 align="center">MangaBinder</h1>
 
 <p align="center">
-  Download manga chapters, convert them to PDF, bind them into volumes and export CBZ,<br>
-  from a friendly browser interface or a single command.
+  Read manga on Windows and Android, with your library and place kept in sync.<br>
+  Download chapters, convert them to PDF, bind them into volumes and export CBZ.
 </p>
 
 <p align="center">
@@ -28,7 +28,47 @@
   <img src="https://raw.githubusercontent.com/Preygle/manga-downloader/master/docs/screenshot-overview.png" width="900" alt="MangaBinder web interface with the main features annotated">
 </p>
 
-## Features
+## Which download is for me?
+
+| I want to… | Get |
+| --- | --- |
+| Read manga on my PC | [**Windows app**](#windows-app): `MangaBinder-Desktop.exe` |
+| Read manga on my phone | [**Android app**](#android-app): `MangaBinder.apk` |
+| Download a series from a website and make PDF volumes | [**Downloader**](#install): `mangabinder.exe`, or `pip install mangabinder` |
+
+The two apps [sync with each other](#accounts-and-sync) when you sign in to the same account.
+
+## Windows app
+
+<img src="https://raw.githubusercontent.com/Preygle/manga-downloader/master/docs/desktop/genres.jpg" width="900" alt="The Windows app's genre guide">
+
+1. Download **`MangaBinder-Desktop.exe`** from the [latest release](https://github.com/Preygle/manga-downloader/releases/latest) and open it. Nothing to install.
+2. Windows SmartScreen may warn about an unrecognised app because it isn't code-signed. Click **More info → Run anyway**.
+
+- **Browse** by [genre](#genres), popularity, rating or latest update, or search by name
+- **Read** as a vertical strip or page by page (left-to-right or right-to-left), full screen, with next-chapter and remembered pages
+- **Sync** your library and place with the Android app
+- **Save** chapters or whole volumes as CBZ files in `Documents\MangaBinder`
+- **Updates itself** from this project's releases, after checking the download
+
+Reader keys: `Space`/`Page Down` next, arrows turn pages, `N`/`P` next or previous chapter, `F` full screen, `Esc` back.
+
+## Genres
+
+Both apps have a guide to 73 genres, themes and formats, each with a short explanation and a cover that shows what
+it's about. Combine several and choose whether titles need **all of** them or **any of** them.
+
+## Accounts and sync
+
+Create an account with a username and password in either app (**Account**), then sign in to the same one in the other.
+
+- **What syncs:** the manga in your library and how far you've read. Downloads and settings stay on each device.
+- **When:** as you open or leave the app, a few seconds after you change your library, and every minute while it's open.
+- **If two devices disagree,** the newest change wins. Signing out keeps everything on the device.
+- Accounts are optional: everything else works without one. Use your email address as the username if you want to be
+  able to reset a forgotten password.
+
+## Downloader features
 
 - **Parallel downloads.** Finds every chapter on a series page and downloads many chapters at once.
 - **Resume anywhere.** Progress is saved, so an interrupted download picks up where it stopped.
@@ -40,7 +80,9 @@
 
 ## Install
 
-### Windows app (web interface)
+The two apps are above ([Windows](#windows-app)) and below ([Android](#android-app)). This is the downloader.
+
+### Windows downloader (web interface)
 
 1. Download **`mangabinder.exe`** from the [latest release](https://github.com/Preygle/manga-downloader/releases/latest).
 2. Double-click it. The web interface opens in your browser, and your downloads go to `Documents\MangaBinder`.
@@ -70,9 +112,12 @@ Then use the [command line](#command-line). `mangabinder web` opens the same bro
 A full manga app built on the [MangaDex](https://mangadex.org) catalogue:
 
 - **Home** with suggestions: popular, latest updates, top rated and new titles, plus *Continue reading*
+- **[Genres](#genres)**: 73 of them, which you can combine
 - **Search** any manga by name, with covers everywhere
+- **[Sync](#accounts-and-sync)** your library and place with the Windows app
 - **Details** with description, tags and every chapter grouped by volume
 - **Reader**: vertical scroll or pages (left-to-right or right-to-left), pinch and double-tap zoom, remembers your page
+- **Scroll with the volume keys** while reading. If music, a video or a call is playing, they change the volume as usual
 - **Downloads** run in the background, survive closing the app, and work offline
 - **Export** a chapter or a whole volume as **PDF** (with a bookmark per chapter) or **CBZ**
 - **Library** of the manga you saved or downloaded
@@ -80,6 +125,7 @@ A full manga app built on the [MangaDex](https://mangadex.org) catalogue:
 
 <p>
   <img src="https://raw.githubusercontent.com/Preygle/manga-downloader/master/docs/android/home.jpg" width="200" alt="Home screen with suggestions">
+  <img src="https://raw.githubusercontent.com/Preygle/manga-downloader/master/docs/android/genres.jpg" width="200" alt="Genre guide">
   <img src="https://raw.githubusercontent.com/Preygle/manga-downloader/master/docs/android/search.jpg" width="200" alt="Search by name">
   <img src="https://raw.githubusercontent.com/Preygle/manga-downloader/master/docs/android/chapters.jpg" width="200" alt="Chapters grouped by volume with download buttons">
 </p>
@@ -236,8 +282,38 @@ Build the Windows executable locally:
 ```bash
 pip install pyinstaller
 pyinstaller --onefile --console --name mangabinder --icon packaging/icon.ico \
-  --collect-all pypdfium2 --collect-all pypdfium2_raw packaging/entry.py
+  --collect-all pypdfium2 --collect-all pypdfium2_raw --collect-data mangabinder packaging/entry.py
 ```
+
+Build the Windows app (needs [Go](https://go.dev)), and run its tests:
+
+```bash
+python desktop/build.py                             # desktop/bin/MangaBinder-Desktop.exe
+cd desktop && go test . && npm test
+```
+
+### Accounts in your own build
+
+Accounts use [Firebase](https://firebase.google.com) through its REST APIs. Without a project the apps build and run
+normally, just without the account features. To turn them on:
+
+1. In the Firebase console create a project, enable **Authentication → Email/Password**, and create a **Firestore** database with these rules, which let an account reach only its own data:
+
+   ```
+   rules_version = '2';
+   service cloud.firestore {
+     match /databases/{database}/documents {
+       match /users/{uid} {
+         allow read, write: if request.auth != null && request.auth.uid == uid;
+       }
+     }
+   }
+   ```
+
+2. Put the web app's key and project id in `firebase.properties` next to this README (`apiKey=…` and `projectId=…`), or in
+   `MANGABINDER_FIREBASE_API_KEY` and `MANGABINDER_FIREBASE_PROJECT_ID`. Releases take them from repository secrets of the same names.
+
+To try sync without Firebase, use the stand-in server in [`desktop/testdata/fake_firebase.py`](desktop/testdata/fake_firebase.py).
 
 ### Releasing
 
@@ -245,7 +321,7 @@ pyinstaller --onefile --console --name mangabinder --icon packaging/icon.ico \
 2. `gh release create vX.Y.Z --generate-notes`
 
 Publishing the release runs [`release.yml`](.github/workflows/release.yml), which builds the wheel, sdist,
-`mangabinder.exe` and the signed `MangaBinder.apk`, attaches them to the release, and uploads the wheel and sdist to PyPI with
+`mangabinder.exe`, `MangaBinder-Desktop.exe` and the signed `MangaBinder.apk`, attaches them to the release, and uploads the wheel and sdist to PyPI with
 [trusted publishing](https://docs.pypi.org/trusted-publishers/), so no API token is stored.
 
 ## Responsible use

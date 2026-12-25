@@ -51,6 +51,16 @@ class MangaDexApi(
             addQueryParameter("order[${order.param}]", "desc")
         }
 
+    /** Titles with all or any of some genres (MangaDex tag ids). */
+    suspend fun byGenre(
+        tagIds: List<String>, matchAll: Boolean, order: ListOrder, filters: Filters, offset: Int = 0, limit: Int = 30,
+    ): Page<Manga> =
+        mangaList(filters, offset, limit) {
+            tagIds.forEach { addQueryParameter("includedTags[]", it) }
+            addQueryParameter("includedTagsMode", if (matchAll) "AND" else "OR")
+            addQueryParameter("order[${order.param}]", "desc")
+        }
+
     suspend fun manga(id: String): Manga {
         val url = url("/manga/$id") {
             addQueryParameter("includes[]", "cover_art")
@@ -126,8 +136,8 @@ class MangaDexApi(
         val cover = relationships.firstOrNull { it.type == "cover_art" }?.attributes?.fileName
         return Manga(
             id = id,
-            title = titles["en"] ?: titles.values.firstOrNull()
-                ?: attributes.altTitles.firstNotNullOfOrNull { it["en"] } ?: "Untitled",
+            title = titles["en"] ?: attributes.altTitles.firstNotNullOfOrNull { it["en"] }
+                ?: titles.values.firstOrNull() ?: "Untitled",
             coverUrl = cover?.let { "$coverBaseUrl/covers/$id/$it.512.jpg" },
             description = attributes.description.asStringMap().let { it["en"] ?: it.values.firstOrNull() }.orEmpty()
                 .trim(),

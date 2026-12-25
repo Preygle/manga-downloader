@@ -15,6 +15,7 @@ import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.AccountCircle
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.CircularProgressIndicator
@@ -113,6 +114,7 @@ fun HomeScreen(
     onSeeAll: (ListOrder) -> Unit,
     onSearch: () -> Unit,
     onSettings: () -> Unit,
+    onAccount: () -> Unit,
 ) {
     val vm = viewModel { HomeViewModel(container) }
     val continueReading by vm.continueReading.collectAsStateWithLifecycle()
@@ -125,6 +127,7 @@ fun HomeScreen(
                 title = { Text("MangaBinder") },
                 actions = {
                     IconButton(onClick = onSearch) { Icon(Icons.Default.Search, "Search") }
+                    if (container.sync.enabled) IconButton(onClick = onAccount) { Icon(Icons.Default.AccountCircle, "Account") }
                     IconButton(onClick = onSettings) { Icon(Icons.Default.Settings, "Settings") }
                 },
             )

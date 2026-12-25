@@ -1,0 +1,549 @@
+[
+ {
+  "name": "Genres",
+  "blurb": "The main kind of story a title tells.",
+  "genres": [
+   {
+    "id": "391b0423-d847-456f-aff0-8b0cfc03066b",
+    "name": "Action",
+    "blurb": "Fights, chases and high stakes.",
+    "cover": "https://uploads.mangadex.org/covers/32d76d19-8a05-4db0-9fc2-e0b0648fe9d0/e90bdc47-c8b9-4df7-b2c0-17641b645ee1.jpg.256.jpg",
+    "example": "Solo Leveling"
+   },
+   {
+    "id": "87cc87cd-a395-47af-b27a-93258283bbc6",
+    "name": "Adventure",
+    "blurb": "Journeys, quests and exploration.",
+    "cover": "https://uploads.mangadex.org/covers/b0b721ff-c388-4486-aa0f-c2b0bb321512/b9a049b0-186b-4714-a83e-bb965458914a.jpg.256.jpg",
+    "example": "Frieren: Beyond Journey's End"
+   },
+   {
+    "id": "4d32cc48-9f00-4cca-9b5a-a839f0764984",
+    "name": "Comedy",
+    "blurb": "Made first and foremost to make you laugh.",
+    "cover": "https://uploads.mangadex.org/covers/77bee52c-d2d6-44ad-a33a-1734c1fe696a/6079dd31-838b-4d61-87c4-121f3ad19158.jpg.256.jpg",
+    "example": "The Eminence in Shadow"
+   },
+   {
+    "id": "b9af3a63-f058-46de-a9a0-e0c13906197a",
+    "name": "Drama",
+    "blurb": "Emotional, character-driven stories.",
+    "cover": "https://uploads.mangadex.org/covers/4bde51e5-e420-45a4-98e9-7405bf2d59ff/2f8d133a-cf64-442a-9c79-cde975f6ae0c.jpg.256.jpg",
+    "example": "A Silent Voice"
+   },
+   {
+    "id": "cdc58593-87dd-415e-bbc0-2ec27bf404cc",
+    "name": "Fantasy",
+    "blurb": "Magic, mythical creatures and invented worlds.",
+    "cover": "https://uploads.mangadex.org/covers/e78a489b-6632-4d61-b00b-5206f5b8b22b/420ec3c0-2dab-47f2-8f9e-a9e0c3faf16d.jpg.256.jpg",
+    "example": "That Time I Got Reincarnated as a Slime"
+   },
+   {
+    "id": "cdad7e68-1419-41dd-bdce-27753074a640",
+    "name": "Horror",
+    "blurb": "Fear, dread and the monstrous.",
+    "cover": "https://uploads.mangadex.org/covers/f4cfbb1c-766e-49db-ae80-1a5db3cbcc1b/9cae3e50-c2dd-450c-a550-c00db7885574.png.256.jpg",
+    "example": "Uzumaki"
+   },
+   {
+    "id": "ee968100-4191-4968-93d3-f82d72be7e46",
+    "name": "Mystery",
+    "blurb": "Puzzles, secrets and questions to solve.",
+    "cover": "https://uploads.mangadex.org/covers/7f30dfc3-0b80-4dcc-a3b9-0cd746fac005/beb2701a-241f-4b43-a321-8cd154ef8521.jpg.256.jpg",
+    "example": "Detective Conan"
+   },
+   {
+    "id": "b1e97889-25b4-4258-b28b-cd7f4d28ea9b",
+    "name": "Philosophical",
+    "blurb": "Big questions about life and meaning.",
+    "cover": "https://uploads.mangadex.org/covers/cade38b7-64c4-4a29-8e3c-8c283291d6c6/7f1e2d73-beb4-46f8-a7bb-4a2c42dc9e68.jpg.256.jpg",
+    "example": "Land of the Lustrous"
+   },
+   {
+    "id": "3b60b75c-a2d7-4860-ab56-05f391bb889c",
+    "name": "Psychological",
+    "blurb": "Mind games and what goes on inside people's heads.",
+    "cover": "https://uploads.mangadex.org/covers/d9e30523-9d65-469e-92a2-302995770950/997585f0-8948-4b3d-8015-4f6ff8fe265b.jpg.256.jpg",
+    "example": "Monster"
+   },
+   {
+    "id": "423e2eae-a7a2-4a8b-ac03-a8351462d71d",
+    "name": "Romance",
+    "blurb": "Love stories and the people in them.",
+    "cover": "https://uploads.mangadex.org/covers/a96676e5-8ae2-425e-b549-7f15dd34a6d8/f8f44329-1dd7-4301-9ec7-a4a76182e8eb.jpg.256.jpg",
+    "example": "Komi Can't Communicate"
+   },
+   {
+    "id": "256c8bd9-4904-4360-bf4f-508a76d67183",
+    "name": "Sci-Fi",
+    "blurb": "Science, technology and possible futures.",
+    "cover": "https://uploads.mangadex.org/covers/237d527f-adb5-420e-8e6e-b7dd006fbe47/f48790fc-547c-4a10-8bef-56a373ddbb1c.jpg.256.jpg",
+    "example": "Kaiju No. 8"
+   },
+   {
+    "id": "e5301a23-ebd9-49dd-a0cb-2add944c7fe9",
+    "name": "Slice of Life",
+    "blurb": "Everyday moments, told with care.",
+    "cover": "https://uploads.mangadex.org/covers/9d3d3403-1a87-4737-9803-bc3d99db1424/fac191d0-96c1-4ebb-bf79-b7616d7162ac.jpg.256.jpg",
+    "example": "The Guy She Was Interested in Wasn't a Guy at All"
+   },
+   {
+    "id": "69964a64-2f90-4d33-beeb-f3ed2875eb4c",
+    "name": "Sports",
+    "blurb": "Competition, training and the will to win.",
+    "cover": "https://uploads.mangadex.org/covers/8f8b7cb0-7109-46e8-b12c-0448a6453dfa/0929bd2f-284d-44c8-bc44-9a3da5f1002f.jpg.256.jpg",
+    "example": "Haikyu!!"
+   },
+   {
+    "id": "eabc5b4c-6aff-42f3-b657-3e90cbd00b75",
+    "name": "Supernatural",
+    "blurb": "Spirits and powers beyond nature.",
+    "cover": "https://uploads.mangadex.org/covers/c52b2ce3-7f95-469c-96b0-479524fb7a1a/6d9134b2-21ea-4d02-ac2b-7c0d1c6a2aaa.jpg.256.jpg",
+    "example": "Jujutsu Kaisen"
+   },
+   {
+    "id": "07251805-a27e-4d59-b488-f0bfbec15168",
+    "name": "Thriller",
+    "blurb": "Tension that keeps you turning pages.",
+    "cover": "https://uploads.mangadex.org/covers/304ceac3-8cdb-4fe7-acf7-2b6ff7a60613/29f82b1d-b37f-455a-b630-e42bccb1422a.jpg.256.jpg",
+    "example": "Attack on Titan"
+   },
+   {
+    "id": "f8f62932-27da-4fe4-8ee1-6779a8c5edba",
+    "name": "Tragedy",
+    "blurb": "Stories that don't promise a happy ending.",
+    "cover": "https://uploads.mangadex.org/covers/6a1d1cb1-ecd5-40d9-89ff-9d88e40b136b/040e8ae9-4ddd-49d2-8986-56782b391714.jpg.256.jpg",
+    "example": "TOKYO GHOUL"
+   },
+   {
+    "id": "5920b825-4181-4a17-beeb-9918b0ff7a30",
+    "name": "Boys' Love",
+    "blurb": "Romance between male characters.",
+    "cover": "https://uploads.mangadex.org/covers/039d717e-9690-47fd-944d-93161b97fbac/9377af74-48af-4fe7-bbd9-652d8fb35f92.jpg.256.jpg",
+    "example": "Given"
+   },
+   {
+    "id": "a3c67850-4684-404e-9b7f-c69850ee5da6",
+    "name": "Girls' Love",
+    "blurb": "Romance between female characters.",
+    "cover": "https://uploads.mangadex.org/covers/69060a67-1d4e-4110-9d29-838bfd99917f/7b53c1c8-c826-40e8-95cc-502c0b0becce.jpg.256.jpg",
+    "example": "Bloom into You"
+   }
+  ]
+ },
+ {
+  "name": "Worlds & settings",
+  "blurb": "Where and when the story takes place.",
+  "genres": [
+   {
+    "id": "33771934-028e-4cb3-8744-691e866a923e",
+    "name": "Historical",
+    "blurb": "Set in the past, real or reimagined.",
+    "cover": "https://uploads.mangadex.org/covers/5d1fc77e-706a-4fc5-bea8-486c9be0145d/7fa60f5d-285a-40c5-8a1d-9cf375eaf897.jpg.256.jpg",
+    "example": "Vinland Saga"
+   },
+   {
+    "id": "ace04997-f6bd-436e-b261-779182193d3d",
+    "name": "Isekai",
+    "blurb": "Transported to another world.",
+    "cover": "https://uploads.mangadex.org/covers/d7037b2a-874a-4360-8a7b-07f2899152fd/8d06b66c-e874-4c19-839a-8ec45ed907a6.jpg.256.jpg",
+    "example": "Welcome to Demon School! Iruma-kun"
+   },
+   {
+    "id": "0bc90acb-ccc1-44ca-a34a-b9f3a73259d0",
+    "name": "Reincarnation",
+    "blurb": "Starting over in a new life, memories intact.",
+    "cover": "https://uploads.mangadex.org/covers/bd6d0982-0091-4945-ad70-c028ed3c0917/6a9f3d32-b7bb-478a-9c76-54868276c26f.jpg.256.jpg",
+    "example": "Mushoku Tensei: Jobless Reincarnation"
+   },
+   {
+    "id": "292e862b-2d17-4062-90a2-0356caa4ae27",
+    "name": "Time Travel",
+    "blurb": "Changing the past, or trapped in it.",
+    "cover": "https://uploads.mangadex.org/covers/59b36734-f2d6-46d7-97c0-06cfd2380852/3676571a-9d2b-48e6-8639-d4591725759a.jpg.256.jpg",
+    "example": "Tokyo Revengers"
+   },
+   {
+    "id": "9467335a-1b83-4497-9231-765337a00b96",
+    "name": "Post-Apocalyptic",
+    "blurb": "Life after the end of the world.",
+    "cover": "https://uploads.mangadex.org/covers/cfc3d743-bd89-48e2-991f-63e680cc4edf/1905884c-adc0-4651-aea2-c061c9f02763.jpg.256.jpg",
+    "example": "Dr. Stone"
+   },
+   {
+    "id": "8c86611e-fab7-4986-9dec-d1a2f44acdd5",
+    "name": "Virtual Reality",
+    "blurb": "Worlds you log in to.",
+    "cover": "https://uploads.mangadex.org/covers/512cd78f-cbb8-460a-bafd-e8840c0f7c31/ca55cadb-356d-4d3b-b83c-1f1478a09ee6.jpg.256.jpg",
+    "example": "Sword Art Online: Unital Ring"
+   },
+   {
+    "id": "9438db5a-7e2a-4ac0-b39e-e0d95a34b8a8",
+    "name": "Video Games",
+    "blurb": "Stories inside or about video games.",
+    "cover": "https://uploads.mangadex.org/covers/b41bef1e-7df9-4255-bd82-ecf570fec566/73ebbea7-545e-4a8c-82f4-d75f2e89a280.jpg.256.jpg",
+    "example": "The New Gate"
+   },
+   {
+    "id": "d14322ac-4d6f-4e9b-afd9-629d5f4d8a41",
+    "name": "Villainess",
+    "blurb": "Waking up as the story's villain and dodging her doom.",
+    "cover": "https://uploads.mangadex.org/covers/c6bbbeca-f4fd-4595-9d4d-4ba31370d08c/146fa3e4-a671-433c-b667-4a2e9e3e537f.jpg.256.jpg",
+    "example": "My Next Life as a Villainess: All Routes Lead to Doom!"
+   },
+   {
+    "id": "acc803a4-c95a-4c22-86fc-eb6b582d82a2",
+    "name": "Wuxia",
+    "blurb": "Martial heroes, sects and cultivation.",
+    "cover": "https://uploads.mangadex.org/covers/812f9696-048f-496d-9ed4-84c99345d1fb/4dcdd628-9195-4fa8-8079-50541ed60515.jpg.256.jpg",
+    "example": "Tales of Demons and Gods"
+   },
+   {
+    "id": "81183756-1453-4c81-aa9e-f6e1b63be016",
+    "name": "Samurai",
+    "blurb": "Swords, honour and the way of the warrior.",
+    "cover": "https://uploads.mangadex.org/covers/754a46fa-62fa-457a-bc3b-4f31bf1373d4/644c949b-0308-4799-8510-4ff5f12849a3.jpg.256.jpg",
+    "example": "Rurouni Kenshin"
+   },
+   {
+    "id": "489dd859-9b61-4c37-af75-5b18e88daafc",
+    "name": "Ninja",
+    "blurb": "Stealth, clans and secret arts.",
+    "cover": "https://uploads.mangadex.org/covers/6b1eb93e-473a-4ab3-9922-1a66d2a29a4a/bb223226-a5ca-457b-8a10-ad3ecaea66be.jpg.256.jpg",
+    "example": "Naruto"
+   },
+   {
+    "id": "ac72833b-c4e9-4878-b9db-6c8a4a99444a",
+    "name": "Military",
+    "blurb": "Soldiers, war and the chain of command.",
+    "cover": "https://uploads.mangadex.org/covers/dd8a907a-3850-4f95-ba03-ba201a8399e3/a9cd0207-1b86-4738-a2b5-3575c32d5315.jpg.256.jpg",
+    "example": "Fullmetal Alchemist"
+   },
+   {
+    "id": "50880a9d-5440-4732-9afb-8f457127e836",
+    "name": "Mecha",
+    "blurb": "Giant robots and their pilots.",
+    "cover": "https://uploads.mangadex.org/covers/aaedcbda-ea61-4e7b-8143-7a475f327fbf/193c7c70-a130-4eb2-908b-6efd237046a1.jpg.256.jpg",
+    "example": "Neon Genesis Evangelion"
+   }
+  ]
+ },
+ {
+  "name": "Powers, monsters & crime",
+  "blurb": "What the characters are up against.",
+  "genres": [
+   {
+    "id": "7064a261-a137-4d3a-8848-2d385de3a99c",
+    "name": "Superhero",
+    "blurb": "Heroes, villains and extraordinary powers.",
+    "cover": "https://uploads.mangadex.org/covers/d8a959f7-648e-4c8d-8f23-f1f3f8e129f3/27b3803c-8e9b-4094-bb09-597906541a15.jpg.256.jpg",
+    "example": "One-Punch Man"
+   },
+   {
+    "id": "a1f53773-c69a-4ce5-8cab-fffcd90b1565",
+    "name": "Magic",
+    "blurb": "Spells, mages and arcane arts.",
+    "cover": "https://uploads.mangadex.org/covers/67e7453b-9ee5-4ae5-9316-215b03e4a71d/a9feeb2a-4b34-4a52-93fb-ab948e743503.jpg.256.jpg",
+    "example": "Witch Hat Atelier"
+   },
+   {
+    "id": "81c836c9-914a-4eca-981a-560dad663e73",
+    "name": "Magical Girls",
+    "blurb": "Girls who transform to fight.",
+    "cover": "https://uploads.mangadex.org/covers/e4967558-c7fa-4c48-9a4f-1e462f50fb2c/d0a72dbf-182b-41c3-bf74-25afe5375398.jpg.256.jpg",
+    "example": "Cardcaptor Sakura"
+   },
+   {
+    "id": "799c202e-7daa-44eb-9cf7-8a3c0441531e",
+    "name": "Martial Arts",
+    "blurb": "Fighting styles, masters and training.",
+    "cover": "https://uploads.mangadex.org/covers/37b87be0-b1f4-4507-affa-06c99ebb27f8/f0558e7d-2ecc-42ae-bff0-d10f4b218bd9.jpg.256.jpg",
+    "example": "Dragon Ball Super"
+   },
+   {
+    "id": "5fff9cde-849c-4d78-aab0-0d52b2ee1d25",
+    "name": "Survival",
+    "blurb": "Staying alive against the odds.",
+    "cover": "https://uploads.mangadex.org/covers/665766a3-905d-4a71-a90a-bd2c75d1a81f/aa02f5a2-e068-4a53-bf3c-2c77f23f43b6.jpg.256.jpg",
+    "example": "Alice in Borderland"
+   },
+   {
+    "id": "39730448-9a5f-48a2-85b0-a70db87b1233",
+    "name": "Demons",
+    "blurb": "Devils, demon lords and those who fight them.",
+    "cover": "https://uploads.mangadex.org/covers/789642f8-ca89-4e4e-8f7b-eee4d17ea08b/60530e72-f76f-45d5-b6f9-f95e05058fc3.png.256.jpg",
+    "example": "Demon Slayer"
+   },
+   {
+    "id": "36fd93ea-e8b8-445e-b836-358f02b3d33d",
+    "name": "Monsters",
+    "blurb": "Beasts, kaiju and creatures.",
+    "cover": "https://uploads.mangadex.org/covers/d90ea6cb-7bc3-4d80-8af0-28557e6c4e17/d3430039-ea47-48c3-9b8b-cf80200d7f0b.jpg.256.jpg",
+    "example": "Delicious in Dungeon"
+   },
+   {
+    "id": "dd1f77c5-dea9-4e2b-97ae-224af09caf99",
+    "name": "Monster Girls",
+    "blurb": "Heroines who aren't quite human.",
+    "cover": "https://uploads.mangadex.org/covers/67b35ba4-9c53-4957-91e7-4f7884e4b412/7dca3d2b-0220-4d5a-abd0-d37e3b474bc2.jpg.256.jpg",
+    "example": "Miss Kobayashi's Dragon Maid"
+   },
+   {
+    "id": "3bb26d85-09d5-4d2e-880c-c34b974339e9",
+    "name": "Ghosts",
+    "blurb": "Hauntings and restless spirits.",
+    "cover": "https://uploads.mangadex.org/covers/68112dc1-2b80-4f20-beb8-2f2a8716a430/b19f6cfd-cf51-49db-bc9f-e13ee272f458.jpg.256.jpg",
+    "example": "Dandadan"
+   },
+   {
+    "id": "d7d1730f-6eb0-4ba6-9437-602cac38664c",
+    "name": "Vampires",
+    "blurb": "Bloodsuckers, hunters and long nights.",
+    "cover": "https://uploads.mangadex.org/covers/259dfd8a-f06a-4825-8fa6-a2dcd7274230/dabbfe60-f028-4dc7-9ccb-c38da7393d2f.jpg.256.jpg",
+    "example": "Call of the Night"
+   },
+   {
+    "id": "631ef465-9aba-4afb-b0fc-ea10efe274a8",
+    "name": "Zombies",
+    "blurb": "The undead and those running from them.",
+    "cover": "https://uploads.mangadex.org/covers/efd02206-1cd8-4823-b497-02bb8b8d09ca/7cd3cf36-70be-491b-8130-bc0066498025.jpg.256.jpg",
+    "example": "Zom 100: Bucket List of the Dead"
+   },
+   {
+    "id": "e64f6742-c834-471d-8d72-dd51fc02b835",
+    "name": "Aliens",
+    "blurb": "Visitors from beyond the stars.",
+    "cover": "https://uploads.mangadex.org/covers/07823fcd-f2c9-458c-9824-3eae62b2a006/6ab29145-70f1-4ef7-97de-241394b4c530.jpg.256.jpg",
+    "example": "Parasyte"
+   },
+   {
+    "id": "5ca48985-9a9d-4bd8-be29-80dc0303db72",
+    "name": "Crime",
+    "blurb": "Lawbreakers and the cases they leave behind.",
+    "cover": "https://uploads.mangadex.org/covers/9a502e35-1051-4e4c-b055-5ab211954fa4/18b9c72b-a7d8-48c3-946e-ded711fb1038.jpg.256.jpg",
+    "example": "Banana Fish"
+   },
+   {
+    "id": "85daba54-a71c-4554-8a28-9901a8b0afad",
+    "name": "Mafia",
+    "blurb": "Gangs, bosses and family loyalty.",
+    "cover": "https://uploads.mangadex.org/covers/89daf9dc-075a-4aa5-873a-cc76bb287108/a22742de-0a55-4fef-b378-8037753616d2.jpg.256.jpg",
+    "example": "The Way of the Househusband"
+   },
+   {
+    "id": "df33b754-73a3-4c54-80e6-1a74a8058539",
+    "name": "Police",
+    "blurb": "Officers and detectives on the job.",
+    "cover": "https://uploads.mangadex.org/covers/3911253f-7e04-41e5-871c-3b414265935c/db6222bf-504d-4865-a350-0dd7d90bcd3f.jpg.256.jpg",
+    "example": "Psycho-Pass 3: First Inspector"
+   },
+   {
+    "id": "da2d50ca-3018-4cc0-ac7a-6b7d472a29ea",
+    "name": "Delinquents",
+    "blurb": "Rebels, punks and street fights.",
+    "cover": "https://uploads.mangadex.org/covers/9eb78304-0436-484d-9a79-a925b45e2731/aefa3177-9546-4229-9d0d-1ed0f35fac8b.jpg.256.jpg",
+    "example": "WIND BREAKER"
+   },
+   {
+    "id": "b29d6a3d-1569-4e7a-8caf-7557bc92cd5d",
+    "name": "Gore",
+    "blurb": "Graphic, bloody violence.",
+    "cover": "https://uploads.mangadex.org/covers/a77742b1-befd-49a4-bff5-1ad4e6b0ef7b/6e518bd1-5f60-446b-8832-bfe6bf74834b.jpg.256.jpg",
+    "example": "Chainsaw Man"
+   }
+  ]
+ },
+ {
+  "name": "Everyday life",
+  "blurb": "Ordinary places, people and passions.",
+  "genres": [
+   {
+    "id": "caaa44eb-cd40-4177-b930-79d3ef2afe87",
+    "name": "School Life",
+    "blurb": "Classrooms, clubs and school days.",
+    "cover": "https://uploads.mangadex.org/covers/418791c0-35cf-4f87-936b-acd9cddf0989/53f2bd4a-641d-4259-b710-52bcbbaecc71.jpg.256.jpg",
+    "example": "The Fragrant Flower Blooms with Dignity"
+   },
+   {
+    "id": "92d6d951-ca5e-429c-ac78-451071cbf064",
+    "name": "Office Workers",
+    "blurb": "Jobs, offices and coworkers.",
+    "cover": "https://uploads.mangadex.org/covers/65263bf9-4f87-4513-b72f-ad6436b3911c/b7f78e11-c910-48bb-a842-798e04f0f92f.jpg.256.jpg",
+    "example": "Wotakoi: Love Is Hard for Otaku"
+   },
+   {
+    "id": "ea2bc92d-1c26-4930-9b7c-d5c0dc1b6869",
+    "name": "Cooking",
+    "blurb": "Food, cooking and the joy of eating.",
+    "cover": "https://uploads.mangadex.org/covers/8352a9ca-22e0-4a1c-bf1f-89f23d95262a/c8bd6e85-08b3-47fd-bce6-21e8e1ebc62c.jpg.256.jpg",
+    "example": "Campfire Cooking in Another World with My Absurd Skill"
+   },
+   {
+    "id": "3de8c75d-8ee3-48ff-98ee-e20a65c86451",
+    "name": "Animals",
+    "blurb": "Pets, wildlife and the people who love them.",
+    "cover": "https://uploads.mangadex.org/covers/f0f4a17c-8ec7-4144-90d9-c119a7762ab4/048d2d13-fca7-4b0c-ab5c-3996433938cb.jpg.256.jpg",
+    "example": "Chi's Sweet Home"
+   },
+   {
+    "id": "c8cbe35b-1b2b-4a3f-9c37-db84c4514856",
+    "name": "Medical",
+    "blurb": "Doctors, hospitals and medicine.",
+    "cover": "https://uploads.mangadex.org/covers/fd86eab2-f0f3-47d3-bce5-5628e97f37dc/e9be5ca8-594f-453a-98e6-d342800a99f0.png.256.jpg",
+    "example": "Black Jack"
+   },
+   {
+    "id": "f42fbf9e-188a-447b-9fdc-f19dc1e4d685",
+    "name": "Music",
+    "blurb": "Bands, instruments and the love of music.",
+    "cover": "https://uploads.mangadex.org/covers/2e0fdb3b-632c-4f8f-a311-5b56952db647/c54f8321-6f71-43f5-a4a7-0f074b285d35.jpg.256.jpg",
+    "example": "Bocchi the Rock!"
+   },
+   {
+    "id": "31932a7e-5b8e-49a6-9f12-2afa39dc544c",
+    "name": "Traditional Games",
+    "blurb": "Shogi, cards and battles of wits.",
+    "cover": "https://uploads.mangadex.org/covers/0ca1627e-95dd-4118-892a-f144adf02256/7668b418-f363-4d92-9c9e-aa94ed0b7de9.jpg.256.jpg",
+    "example": "March Comes in Like a Lion"
+   },
+   {
+    "id": "cb562697-929f-4d28-9d66-6d3995bf2592",
+    "name": "Mahjong",
+    "blurb": "Tiles, tells and high stakes.",
+    "cover": "https://uploads.mangadex.org/covers/8e44a10a-8116-430a-9e17-ba4dd58b4137/e16dbf65-3b8a-4bb5-9dfd-39bdec8aee7d.jpg.256.jpg",
+    "example": "Akagi: The Genius Who Fell Into Darkness"
+   },
+   {
+    "id": "fad12b5e-68ba-460e-b933-9ae8318f5b65",
+    "name": "Gyaru",
+    "blurb": "Bold fashion and bigger personalities.",
+    "cover": "https://uploads.mangadex.org/covers/aa6c76f7-5f5f-46b6-a800-911145f81b9b/d3e909b9-c667-48a5-beec-ac96f23fa228.jpg.256.jpg",
+    "example": "My Dress-Up Darling"
+   }
+  ]
+ },
+ {
+  "name": "Love & relationships",
+  "blurb": "How the romance plays out.",
+  "genres": [
+   {
+    "id": "aafb99c1-7f60-43fa-b75f-fc9502ce29c7",
+    "name": "Harem",
+    "blurb": "One lead and many love interests.",
+    "cover": "https://uploads.mangadex.org/covers/a2febd3e-6252-46eb-bd63-01d51deaaec5/a0c01f7c-1c64-43d8-b254-a40c5359292c.jpg.256.jpg",
+    "example": "The Quintessential Quintuplets"
+   },
+   {
+    "id": "65761a2a-415e-47f3-bef2-a9dababba7a6",
+    "name": "Reverse Harem",
+    "blurb": "One heroine and many suitors.",
+    "cover": "https://uploads.mangadex.org/covers/661a792b-6729-4f54-af20-4108db55ccf4/181706d5-2c5e-4f09-b55e-99e0294fe255.jpg.256.jpg",
+    "example": "Ouran High School Host Club"
+   },
+   {
+    "id": "2bd2e8d0-f146-434a-9b51-fc9ff2c5fe6a",
+    "name": "Genderswap",
+    "blurb": "Characters who change sex by magic or mishap.",
+    "cover": "https://uploads.mangadex.org/covers/c071276e-abd4-4711-8b14-544431eb152a/0097bfd5-2360-462b-8884-b91db6def044.jpg.256.jpg",
+    "example": "Your name."
+   },
+   {
+    "id": "9ab53f92-3eed-4e9b-903a-917c86035ee3",
+    "name": "Crossdressing",
+    "blurb": "Characters dressing as another gender.",
+    "cover": "https://uploads.mangadex.org/covers/c61a3fe7-2210-4eed-aaa0-b7cb49e006c8/c5dd6ac6-163d-4f90-8108-68dd13b302a2.jpg.256.jpg",
+    "example": "Wandering Son"
+   }
+  ]
+ },
+ {
+  "name": "Formats",
+  "blurb": "How it's drawn and published.",
+  "genres": [
+   {
+    "id": "0a39b5a1-b235-4886-a747-1d05d216532d",
+    "name": "Award Winning",
+    "blurb": "Titles that won major awards.",
+    "cover": "https://uploads.mangadex.org/covers/b0b721ff-c388-4486-aa0f-c2b0bb321512/b9a049b0-186b-4714-a83e-bb965458914a.jpg.256.jpg",
+    "example": "Frieren at the Funeral"
+   },
+   {
+    "id": "3e2b8dae-350e-4ab8-a8ce-016e844b9f0d",
+    "name": "Long Strip",
+    "blurb": "Made to scroll, like webtoons.",
+    "cover": "https://uploads.mangadex.org/covers/85b51b37-0ce6-4144-a19b-6b064bc2c2ae/2653683e-1c5c-4d18-9edd-98bb33b3bd8d.png.256.jpg",
+    "example": "Beware the Villainess!"
+   },
+   {
+    "id": "f5ba408b-0e7a-484d-8d49-4e9125ac96de",
+    "name": "Full Color",
+    "blurb": "Coloured from the first page.",
+    "cover": "https://uploads.mangadex.org/covers/af38f328-8df1-4b4c-a272-e737625c3ddc/a3673b0d-7bab-42ff-aab0-c4c54c9fc563.jpg.256.jpg",
+    "example": "My Senpai is Annoying"
+   },
+   {
+    "id": "320831a8-4026-470b-94f6-8353740e6f04",
+    "name": "Official Colored",
+    "blurb": "Colour editions from the publisher.",
+    "cover": "https://uploads.mangadex.org/covers/72d1ae71-4391-4bb2-9f39-784af3cc3c71/4acb114e-e7f8-4d49-ab80-3e5af2e2e070.jpg.256.jpg",
+    "example": "JoJo’s Bizarre Adventure, Part 6: Stone Ocean - Digital Colored Comics"
+   },
+   {
+    "id": "e197df38-d0e7-43b5-9b09-2842d0c326dd",
+    "name": "Web Comic",
+    "blurb": "First published online.",
+    "cover": "https://uploads.mangadex.org/covers/4a973243-952e-44d7-a50f-883b4b7c9cc2/9adafa19-0424-4677-aab4-93a07a01a591.jpg.256.jpg",
+    "example": "SSS-Class Revival Hunter"
+   },
+   {
+    "id": "f4122d1c-3b44-44d0-9936-ff7502c39ad3",
+    "name": "Adaptation",
+    "blurb": "Based on a novel, game or film.",
+    "cover": "https://uploads.mangadex.org/covers/a25e46ec-30f7-4db6-89df-cacbc1d9a900/04feed00-d919-4c72-b355-15b37555eb1e.jpg.256.jpg",
+    "example": "Horimiya"
+   },
+   {
+    "id": "0234a31e-a729-4e28-9d6a-3f87c4966b9e",
+    "name": "Oneshot",
+    "blurb": "A whole story in one chapter.",
+    "cover": "https://uploads.mangadex.org/covers/ba7908db-5c9e-4f78-9fc1-3b3581f752e9/896973e1-cbf0-46d0-ad39-1957b45bb6c9.jpg.256.jpg",
+    "example": "Look Back"
+   },
+   {
+    "id": "b11fda93-8f1d-4bef-b2ed-8803d3733170",
+    "name": "4-Koma",
+    "blurb": "Four-panel comic strips.",
+    "cover": "https://uploads.mangadex.org/covers/d8adcc66-b2a3-4c0c-a8b4-c6f2f0538b90/dad85ed0-fd62-4dd4-bc34-fac4467f99af.jpg.256.jpg",
+    "example": "Azumanga Daioh"
+   },
+   {
+    "id": "51d83883-4103-437c-b4b1-731cb73d786c",
+    "name": "Anthology",
+    "blurb": "Short stories by many authors.",
+    "cover": "https://uploads.mangadex.org/covers/53fc44bd-b97c-4878-8c65-c1192f1fcb80/0b1d7366-a561-4801-8c8d-96466c70498e.jpg.256.jpg",
+    "example": "I'm the Villainess, but the Heroine's Trying to Capture Me?! Anthology Comic"
+   },
+   {
+    "id": "b13b2a48-c720-44a9-9c77-39c9979373fb",
+    "name": "Doujinshi",
+    "blurb": "Self-made works by fans and artists.",
+    "cover": "https://uploads.mangadex.org/covers/46708527-d28a-4833-bd8b-e3ee553a20ee/dffd2954-fada-4686-89b1-a406e5dd7363.png.256.jpg",
+    "example": "A Love Story About a Childhood Friend Who Looks Like a Landmine Girl"
+   },
+   {
+    "id": "7b2ce280-79ef-4c09-9b58-12b7c23a9b78",
+    "name": "Fan Colored",
+    "blurb": "Colour editions made by fans.",
+    "cover": "https://uploads.mangadex.org/covers/fd057701-8338-4118-8a0a-748ca9f8e7fc/57a38e77-8b33-4799-80a8-0002c17f112e.jpg.256.jpg",
+    "example": "I Thought She Was a Yandere, but Apparently She's Even Worse (Fan Colored)"
+   },
+   {
+    "id": "891cf039-b895-47f0-9229-bef4c96eccd4",
+    "name": "Self-Published",
+    "blurb": "Released by the creators themselves.",
+    "cover": "https://uploads.mangadex.org/covers/b3a6a252-3093-4daa-b723-9f160e29d6bb/395e1a1a-6092-4b27-86bc-436c771922f5.png.256.jpg",
+    "example": "My Adopted Daughter is an Eldritch Horror?!"
+   }
+  ]
+ }
+]

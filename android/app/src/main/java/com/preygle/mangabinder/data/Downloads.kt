@@ -29,14 +29,16 @@ class Library(private val context: Context, private val db: AppDatabase) {
     /** Keep a snapshot of the manga so it shows in the library and offline; keeps the favorite flag. */
     suspend fun remember(manga: Manga, favorite: Boolean? = null) {
         val existing = db.library().get(manga.id)
+        val wasFavorite = existing?.favorite ?: false
         db.library().upsert(
             LibraryEntry(
                 mangaId = manga.id,
                 title = manga.title,
                 coverUrl = manga.coverUrl,
                 authors = manga.authors.joinToString(", "),
-                favorite = favorite ?: existing?.favorite ?: false,
+                favorite = favorite ?: wasFavorite,
                 addedAt = existing?.addedAt ?: System.currentTimeMillis(),
+                favoriteAt = if (favorite != null && favorite != wasFavorite) System.currentTimeMillis() else existing?.favoriteAt ?: 0,
             )
         )
     }

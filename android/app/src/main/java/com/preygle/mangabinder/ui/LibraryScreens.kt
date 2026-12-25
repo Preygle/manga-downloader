@@ -159,7 +159,8 @@ fun DownloadsScreen(container: AppContainer, onOpenManga: (String) -> Unit) {
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun SettingsScreen(container: AppContainer, onBack: () -> Unit) {
+fun SettingsScreen(container: AppContainer, onAccount: () -> Unit, onBack: () -> Unit) {
+    val account by container.sync.state.collectAsStateWithLifecycle()
     val settings by container.settings.settings.collectAsStateWithLifecycle(AppSettings())
     val scope = rememberCoroutineScope()
     var storage by remember { mutableLongStateOf(0L) }
@@ -176,6 +177,15 @@ fun SettingsScreen(container: AppContainer, onBack: () -> Unit) {
         },
     ) { padding ->
         LazyColumn(Modifier.padding(padding).fillMaxSize()) {
+            if (container.sync.enabled) item {
+                ListItem(
+                    headlineContent = { Text("Account") },
+                    supportingContent = {
+                        Text(account.username?.let { "Signed in as $it" } ?: "Sign in to sync your library and progress with your PC")
+                    },
+                    modifier = Modifier.clickable(onClick = onAccount),
+                )
+            }
             item { SettingsHeader("Browsing") }
             item {
                 ListItem(

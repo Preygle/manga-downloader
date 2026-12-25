@@ -2,10 +2,12 @@ name: Release
 
 # Runs when a GitHub release is published:
 #
-#   GitHub release  wheel, sdist, mangabinder.exe (Windows, web UI) and MangaBinder.apk (Android) attached
+#   GitHub release  wheel, sdist, mangabinder.exe (downloader), MangaBinder-Desktop.exe (Windows app)
+#                   and MangaBinder.apk (Android app) attached
 #   PyPI            trusted publishing (configured on pypi.org, environment "pypi")
 #
-# The APK is signed with the release key stored in the MANGABINDER_KEYSTORE_* secrets.
+# The APK is signed with the release key stored in the MANGABINDER_KEYSTORE_* secrets. The apps' accounts use the
+# Firebase project in the MANGABINDER_FIREBASE_* secrets; without them the apps are built without accounts.
 on:
   release:
     types: [published]
@@ -68,6 +70,42 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: gh release upload "${{ github.event.release.tag_name }}" dist/mangabinder.exe --clobber
 
+  windows-app:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: desktop/go.mod
+          cache-dependency-path: desktop/go.sum
+      - run: go test .
+        working-directory: desktop
+      - name: Build MangaBinder-Desktop.exe
+        env:
+          MANGABINDER_FIREBASE_API_KEY: ${{ secrets.MANGABINDER_FIREBASE_API_KEY }}
+          MANGABINDER_FIREBASE_PROJECT_ID: ${{ secrets.MANGABINDER_FIREBASE_PROJECT_ID }}
+        run: python desktop/build.py
+      - name: Smoke test
+        shell: pwsh
+        env:
+          MANGABINDER_NO_WINDOW: "1"
+        run: |
+          $app = Start-Process desktop/bin/MangaBinder-Desktop.exe -PassThru
+          Start-Sleep 3
+          $config = Invoke-RestMethod http://127.0.0.1:47614/config
+          Stop-Process $app
+          if ((Select-String -Path src/mangabinder/__init__.py -SimpleMatch $config.version).Count -eq 0) { throw "wrong version $($config.version)" }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: mangabinder-desktop
+          path: desktop/bin/MangaBinder-Desktop.exe
+      - name: Attach to the release
+        if: github.event_name == 'release'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: gh release upload "${{ github.event.release.tag_name }}" desktop/bin/MangaBinder-Desktop.exe --clobber
+
   pypi:
     if: github.event_name == 'release'
     needs: package
@@ -111,6 +149,8 @@ jobs:
           MANGABINDER_KEYSTORE_PASSWORD: ${{ secrets.MANGABINDER_KEYSTORE_PASSWORD }}
           MANGABINDER_KEY_ALIAS: ${{ secrets.MANGABINDER_KEY_ALIAS }}
           MANGABINDER_KEY_PASSWORD: ${{ secrets.MANGABINDER_KEY_PASSWORD }}
+          MANGABINDER_FIREBASE_API_KEY: ${{ secrets.MANGABINDER_FIREBASE_API_KEY }}
+          MANGABINDER_FIREBASE_PROJECT_ID: ${{ secrets.MANGABINDER_FIREBASE_PROJECT_ID }}
         run: ./gradlew testReleaseUnitTest assembleRelease
       - name: Check the signature
         run: |
@@ -129,9 +169,9 @@ jobs:
         run: gh release upload "${{ github.event.release.tag_name }}" MangaBinder.apk --clobber
 
   checksums:
-    # The Android app only installs an update whose APK matches this list
+    # The apps only install an update whose file matches this list
     if: github.event_name == 'release'
-    needs: [package, windows-exe, android-apk]
+    needs: [package, windows-exe, windows-app, android-apk]
     runs-on: ubuntu-latest
     steps:
       - name: Publish SHA256SUMS.txt for every release file
@@ -142,7 +182,7 @@ jobs:
           mkdir assets && cd assets
           gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --skip-existing
           rm -f SHA256SUMS.txt
-          test -f MangaBinder.apk
+          test -f MangaBinder.apk && test -f MangaBinder-Desktop.exe
           sha256sum -- * > SHA256SUMS.txt
           cat SHA256SUMS.txt
           gh release upload "$TAG" SHA256SUMS.txt --repo "$GITHUB_REPOSITORY" --clobber

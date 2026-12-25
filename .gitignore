@@ -13,5 +13,6 @@ __pycache__/
 /*.*/
 !/.github/
 .volume_cache.json
+/firebase.properties
 *_volumes/
 *_cbz/

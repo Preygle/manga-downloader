@@ -184,7 +184,7 @@ fun BrowseScreen(container: AppContainer, order: ListOrder, onOpenManga: (String
 }
 
 @Composable
-private fun PagedResults(
+fun PagedResults(
     state: PagedState,
     emptyTitle: String,
     emptyBody: String,

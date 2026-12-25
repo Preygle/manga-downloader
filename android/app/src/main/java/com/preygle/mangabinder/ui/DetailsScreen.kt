@@ -162,6 +162,7 @@ fun DetailsScreen(
     container: AppContainer,
     mangaId: String,
     onRead: (chapterId: String) -> Unit,
+    onGenre: (genreId: String) -> Unit,
     onBack: () -> Unit,
 ) {
     val vm = viewModel(key = mangaId) { DetailsViewModel(container, mangaId) }
@@ -248,7 +249,7 @@ fun DetailsScreen(
                             }
                         }
                     }
-                    item { About(m.data) }
+                    item { About(m.data) { name -> container.genres.byName(name)?.let { onGenre(it.id) } } }
                     when (val ch = chapters) {
                         UiState.Loading -> item { Loading(Modifier.height(160.dp)) }
                         is UiState.Error -> item { ErrorMessage(ch.message, vm::load, Modifier.height(220.dp)) }
@@ -376,12 +377,12 @@ private fun Header(manga: Manga) {
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun About(manga: Manga) {
+private fun About(manga: Manga, onTag: (String) -> Unit) {
     var expanded by rememberSaveable { mutableStateOf(false) }
     Column(Modifier.padding(horizontal = 16.dp).animateContentSize()) {
         if (manga.tags.isNotEmpty()) {
             FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                manga.tags.take(if (expanded) 30 else 6).forEach { AssistChip(onClick = { expanded = !expanded }, label = { Text(it) }) }
+                manga.tags.take(if (expanded) 30 else 6).forEach { AssistChip(onClick = { onTag(it) }, label = { Text(it) }) }
             }
         }
         if (manga.description.isNotBlank()) {

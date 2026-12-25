@@ -1,0 +1,22 @@
+[
+ {"name": "the newer change wins on each side",
+  "a": {"v":1,"manga":{"m1":{"title":"One","cover":"","authors":"","fav":true,"favAt":10}},"progress":{"c1":{"m":"m1","label":"Chapter 1","page":3,"pages":20,"at":100}}},
+  "b": {"v":1,"manga":{"m1":{"title":"One","cover":"","authors":"","fav":false,"favAt":20}},"progress":{"c1":{"m":"m1","label":"Chapter 1","page":1,"pages":20,"at":50},"c2":{"m":"m1","label":"Chapter 2","page":0,"pages":18,"at":60}}},
+  "merged": {"v":1,"manga":{"m1":{"title":"One","cover":"","authors":"","fav":false,"favAt":20}},"progress":{"c1":{"m":"m1","label":"Chapter 1","page":3,"pages":20,"at":100},"c2":{"m":"m1","label":"Chapter 2","page":0,"pages":18,"at":60}}}},
+ {"name": "removed and added again",
+  "a": {"v":1,"manga":{"m1":{"title":"One","cover":"","authors":"","fav":false,"favAt":20}},"progress":{}},
+  "b": {"v":1,"manga":{"m1":{"title":"One","cover":"","authors":"","fav":true,"favAt":30}},"progress":{}},
+  "merged": {"v":1,"manga":{"m1":{"title":"One","cover":"","authors":"","fav":true,"favAt":30}},"progress":{}}},
+ {"name": "equal times pick the same winner whichever side it is on",
+  "a": {"v":1,"manga":{"m1":{"title":"One","cover":"x.jpg","authors":"","fav":true,"favAt":10}},"progress":{"c1":{"m":"m1","label":"Chapter 1","page":2,"pages":20,"at":100}}},
+  "b": {"v":1,"manga":{"m1":{"title":"One","cover":"y.jpg","authors":"","fav":true,"favAt":10}},"progress":{"c1":{"m":"m1","label":"Chapter 1","page":5,"pages":20,"at":100}}},
+  "merged": {"v":1,"manga":{"m1":{"title":"One","cover":"y.jpg","authors":"","fav":true,"favAt":10}},"progress":{"c1":{"m":"m1","label":"Chapter 1","page":5,"pages":20,"at":100}}}},
+ {"name": "manga that is neither saved nor read is left out",
+  "a": {"v":1,"manga":{"m1":{"title":"Only opened","cover":"","authors":"","fav":false,"favAt":0},"m2":{"title":"Read","cover":"","authors":"","fav":false,"favAt":0}},"progress":{"c2":{"m":"m2","label":"Oneshot","page":0,"pages":4,"at":7}}},
+  "b": {"v":1,"manga":{},"progress":{}},
+  "merged": {"v":1,"manga":{"m2":{"title":"Read","cover":"","authors":"","fav":false,"favAt":0}},"progress":{"c2":{"m":"m2","label":"Oneshot","page":0,"pages":4,"at":7}}}},
+ {"name": "titles that aren't plain English",
+  "a": {"v":1,"manga":{"m1":{"title":"進撃の巨人","cover":"","authors":"諫山創","fav":true,"favAt":10}},"progress":{}},
+  "b": {"v":1,"manga":{"m1":{"title":"Émile 😀","cover":"","authors":"","fav":true,"favAt":10}},"progress":{}},
+  "merged": {"v":1,"manga":{"m1":{"title":"進撃の巨人","cover":"","authors":"諫山創","fav":true,"favAt":10}},"progress":{}}}
+]
