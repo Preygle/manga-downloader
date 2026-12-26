@@ -37,6 +37,7 @@ function toManga({ id, attributes: a, relationships = [] }) {
     year: a.year,
     rating: a.contentRating,
     createdAt: a.createdAt?.slice(0, 19),
+    lastChapter: Math.floor(Number(a.lastChapter)) || 0, // the final one, once the manga has ended
     officialUrl: a.links?.engtl?.startsWith("https://") ? a.links.engtl : null,
     tags: (a.tags ?? []).map((t) => ({ id: t.id, name: t.attributes.name.en })),
   };
@@ -79,7 +80,7 @@ export const manga = async (id) => toManga((await api(`manga/${id}`, [["includes
 const numberKey = (v) => (v && !Number.isNaN(Number(v)) ? Number(v) : Number.MAX_VALUE);
 
 /** Every chapter in the chosen language, one upload each (the one with the most pages), and what is missing. */
-export async function chapters(mangaId) {
+export async function chapters(mangaId, lastChapter = 0) {
   const all = [];
   const removed = new Set();
   for (let offset = 0; ; ) {
@@ -111,7 +112,7 @@ export async function chapters(mangaId) {
   }
   const sorted = [...best.values()].sort((a, b) => numberKey(a.number) - numberKey(b.number) || numberKey(a.volume) - numberKey(b.volume));
   const known = new Set(sorted.map(wholeNumber).filter(Boolean));
-  return chapterList(sorted, Math.max(0, ...known, ...removed), [...removed].filter((n) => !known.has(n)).length);
+  return chapterList(sorted, Math.max(lastChapter, ...known, ...removed), [...removed].filter((n) => !known.has(n)).length);
 }
 
 export function byVolume(list) {

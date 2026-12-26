@@ -38,6 +38,13 @@ class CatalogTest {
         assertEquals(Availability(3, 500, 0), list(500, "1", "2", "2.5", "500").missing)
     }
 
+    @Test fun aFinishedMangaIsMeasuredAgainstItsLastChapter() {
+        assertEquals(Availability(2, 160, 0), list(2, "1", "2").upTo(160).missing)
+        assertEquals("Chapters 3 to 160", list(2, "1", "2").upTo(160).gaps[""])
+        assertNull(list(3, "1", "2", "3").upTo(2).missing)
+        assertNull("a oneshot", list(0, null).upTo(1).missing)
+    }
+
     @Test fun namesTheGaps() {
         assertEquals(mapOf("c2" to "Chapters 3 to 499"), list(500, "1", "2", "500").gaps)
         assertEquals(mapOf("c0" to "Chapter 1", "" to "Chapter 5"), list(5, "2", "3", "4").gaps)

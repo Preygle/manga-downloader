@@ -19,6 +19,7 @@ test("tells what is missing", () => {
 
 test("small gaps and oneshots count as complete", () => {
   assert.equal(list(0, null).missing, null);
+  assert.equal(list(1, null).missing, null);
   assert.equal(list(20, ...Array.from({ length: 19 }, (_, i) => `${i + 1}`)).missing, null);
   assert.deepEqual(list(500, "1", "2", "2.5", "500").missing, { have: 3, total: 500, official: 0 });
 });

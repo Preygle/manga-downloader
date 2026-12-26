@@ -179,7 +179,7 @@ function showDetails(el, manga) {
     const r = await call("/download/have", { title: manga.title, chapters: chapters.map((c) => ({ id: c.id, name: dex.fileName(c) })) }).catch(() => null);
     if (r) have = new Set(r.have), draw();
   };
-  const load = () => dex.chapters(manga.id).then((r) => {
+  const load = () => dex.chapters(manga.id, manga.lastChapter).then((r) => {
     known = r;
     chapters = r.readable;
     draw();

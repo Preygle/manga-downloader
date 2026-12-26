@@ -11,6 +11,8 @@ data class Manga(
     val tags: List<String> = emptyList(),
     val contentRating: String? = null,
     val createdAt: String? = null,
+    /** The final chapter's number, once the manga has ended. */
+    val lastChapter: Int? = null,
     /** Where the publisher sells or shows the English edition. */
     val officialUrl: String? = null,
 )
@@ -38,7 +40,7 @@ data class Chapter(
 data class ChapterList(
     /** In reading order: chapters to read here, and official ones for numbers that aren't. */
     val all: List<Chapter>,
-    /** The highest chapter number known, including removed chapters. */
+    /** The highest chapter number known, including removed chapters and, for a finished manga, its last. */
     val total: Int = 0,
     /** Chapters MangaDex had to take down that can't be read here. */
     val removed: Int = 0,
@@ -47,7 +49,7 @@ data class ChapterList(
     private val here = readable.mapNotNullTo(HashSet()) { it.wholeNumber }.size
     /** Null when (nearly) everything can be read here. */
     val missing: Availability? =
-        if (total == 0 || here >= 0.9 * total) null else Availability(here, total, all.size - readable.size)
+        if (here >= 0.9 * total || (total == 1 && readable.isNotEmpty())) null else Availability(here, total, all.size - readable.size)
 
     /** Chapter id to the missing chapters just before it, e.g. "Chapters 3 to 499"; "" for those after the last. */
     val gaps: Map<String, String> = buildMap {
@@ -59,6 +61,9 @@ data class ChapterList(
         }
         if (last > 0) missingRange(last, total + 1)?.let { put("", it) }
     }
+
+    /** The same, for a manga known to end with chapter [last]: translations can stop before it. */
+    fun upTo(last: Int?): ChapterList = if (last == null || last <= total) this else copy(total = last)
 }
 
 val Chapter.wholeNumber: Int? get() = number?.toDoubleOrNull()?.toInt()?.takeIf { it >= 1 }

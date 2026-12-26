@@ -259,7 +259,7 @@ fun DetailsScreen(
                         UiState.Loading -> item { Loading(Modifier.height(160.dp)) }
                         is UiState.Error -> item { ErrorMessage(ch.message, vm::load, Modifier.height(220.dp)) }
                         is UiState.Ready -> {
-                            val list = ch.data
+                            val list = ch.data.upTo(m.data.lastChapter)
                             if (list.missing != null || list.readable.isEmpty()) item {
                                 MissingChapters(
                                     list.missing ?: Availability(0, 0, 0), list.removed,
@@ -268,21 +268,21 @@ fun DetailsScreen(
                                 )
                             }
                             groupByVolume(list.all).forEach { (volume, everything) ->
-                                val list = everything.filter { it.officialUrl == null }
-                                if (list.isNotEmpty()) item(key = "vol-$volume") {
+                                val readable = everything.filter { it.officialUrl == null }
+                                if (readable.isNotEmpty()) item(key = "vol-$volume") {
                                     VolumeHeader(
                                         label = volumeLabel(volume),
-                                        chapters = list,
+                                        chapters = readable,
                                         downloads = downloads,
-                                        onDownload = { vm.download(list) },
-                                        onDelete = { vm.deleteDownloads(list) },
+                                        onDownload = { vm.download(readable) },
+                                        onDelete = { vm.deleteDownloads(readable) },
                                         onExport = { format ->
-                                            export("${m.data.title} - ${volumeLabel(volume)}", list, format)
+                                            export("${m.data.title} - ${volumeLabel(volume)}", readable, format)
                                         },
                                     )
                                 }
                                 items(everything, key = { it.id }) { chapter ->
-                                    ch.data.gaps[chapter.id]?.let { GapRow(it) }
+                                    list.gaps[chapter.id]?.let { GapRow(it) }
                                     val official = chapter.officialUrl
                                     if (official != null) OfficialRow(chapter, official) { uriHandler.openUri(official) }
                                     else ChapterRow(
@@ -299,7 +299,7 @@ fun DetailsScreen(
                                     )
                                 }
                             }
-                            ch.data.gaps[""]?.let { item { GapRow(it) } }
+                            list.gaps[""]?.let { item { GapRow(it) } }
                         }
                     }
                 }

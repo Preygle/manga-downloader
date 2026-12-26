@@ -163,6 +163,7 @@ class MangaDexApi(
             tags = attributes.tags.mapNotNull { it.attributes.name["en"] },
             contentRating = attributes.contentRating,
             createdAt = attributes.createdAt?.take(19),
+            lastChapter = attributes.lastChapter?.toDoubleOrNull()?.toInt()?.takeIf { it >= 1 },
             officialUrl = attributes.links.asStringMap()["engtl"]?.takeIf { it.startsWith("https://") },
         )
     }
@@ -212,6 +213,7 @@ private class MangaAttributes(
     val year: Int? = null,
     val contentRating: String? = null,
     val createdAt: String? = null,
+    val lastChapter: String? = null,
     val links: JsonElement? = null,
     val tags: List<TagDto> = emptyList(),
 )

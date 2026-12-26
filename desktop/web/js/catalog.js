@@ -32,7 +32,8 @@ export function missingRange(after, before) {
 
 /**
  * What is known about a manga's chapters, from chapters in reading order (those with `officialUrl`
- * can only be read on an official site) and the highest number known, including removed ones.
+ * can only be read on an official site) and the highest number known, including removed ones and, for
+ * a finished manga, its last.
  */
 export function chapterList(all, total, removed = 0) {
   const readable = all.filter((c) => !c.officialUrl);
@@ -48,7 +49,7 @@ export function chapterList(all, total, removed = 0) {
   }
   const end = last && missingRange(last, total + 1);
   if (end) gaps[""] = end;
-  return { all, readable, removed, gaps, missing: !total || have >= 0.9 * total ? null : { have, total, official: all.length - readable.length } };
+  return { all, readable, removed, gaps, missing: have >= 0.9 * total || (total === 1 && readable.length) ? null : { have, total, official: all.length - readable.length } };
 }
 
 const SITES = [[/^mangaplus/, "MANGA Plus"], [/manga-up\.com$/, "Manga UP!"], [/^kmanga/, "K MANGA"], [/comikey\.com$/, "Comikey"], [/webtoons\.com$/, "WEBTOON"], [/viz\.com$/, "VIZ"]];
