@@ -39,9 +39,14 @@ async function page(path, filter, since, offset) {
         headers: { "User-Agent": "MangaBinder-catalog/1 (+https://github.com/Preygle/manga-downloader)" }, signal: AbortSignal.timeout(60000),
       });
       if (res.ok) return (await res.json()).data;
-      if (attempt >= 8 || (res.status < 500 && res.status !== 429)) throw Object.assign(new Error(`MangaDex ${res.status}: ${(await res.text()).slice(0, 200)}`), { fatal: true });
+      // Its API explains a wrong request in JSON. Anything else (rate limits, a web page from the servers in
+      // front of it, whatever the status) passes: one odd reply must not waste an hour of counting.
+      const text = await res.text();
+      const wrong = res.status < 500 && res.status !== 429 && text.startsWith("{");
+      throw Object.assign(new Error(`MangaDex ${res.status}: ${text.slice(0, 200)}`), { wrong });
     } catch (e) {
-      if (e.fatal || attempt >= 8) throw e;
+      if (e.wrong || attempt >= 10) throw e;
+      console.log(`Trying again (${attempt}): ${String(e.message).slice(0, 80).replaceAll("\n", " ")}`);
     }
     await sleep(attempt * 5000);
   }
