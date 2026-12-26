@@ -187,7 +187,7 @@ fun ReaderScreen(container: AppContainer, mangaId: String, chapterId: String, on
                     next = vm.next,
                     onOpen = {
                         // Page turns can lead straight into a later chapter: say so when some are missing between
-                        gapBetween(s.data.chapter, it)?.let { gap -> Toast.makeText(view.context, "$gap missing", Toast.LENGTH_LONG).show() }
+                        gapBetween(s.data.chapter, it)?.let { gap -> Toast.makeText(view.context, "$gap can't be read here", Toast.LENGTH_LONG).show() }
                         vm.open(it.id)
                         overlay = true
                     },
@@ -421,7 +421,7 @@ private fun ChapterEnd(next: Chapter?, gap: String?, onOpen: (Chapter) -> Unit) 
     ) {
         if (next != null) {
             Text("Up next: ${next.label}", color = Color.White, style = MaterialTheme.typography.bodyLarge)
-            if (gap != null) Text("$gap missing", color = Color.LightGray, style = MaterialTheme.typography.bodyMedium)
+            if (gap != null) Text("$gap can't be read here", color = Color.LightGray, style = MaterialTheme.typography.bodyMedium)
             Button(onClick = { onOpen(next) }, modifier = Modifier.padding(top = 12.dp)) { Text("Read next chapter") }
         } else {
             Text("You're all caught up", color = Color.White, style = MaterialTheme.typography.bodyLarge)

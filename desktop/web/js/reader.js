@@ -105,7 +105,7 @@ function show(view, chapter, pages, previous, next) {
 
   const end = () => h("div", { class: "chapter-end" },
     h("p", null, next ? `Up next: ${next.label}` : "You're all caught up"),
-    gap && h("p", { class: "gap" }, `${gap} missing`),
+    gap && h("p", { class: "gap" }, `${gap} can't be read here`),
     next && h("button", { class: "primary", onclick: () => open(next) }, "Read next chapter"));
 
   function strip() {
