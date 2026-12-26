@@ -20,6 +20,7 @@ plus the wheel and sdist downloaded from GitHub releases.
 
 | Release | Published | Windows | Android | Python (pip) | Total |
 | --- | --- | ---: | ---: | ---: | ---: |
+| [v0.2.1](https://github.com/Preygle/manga-downloader/releases/tag/v0.2.1) | 2026-12-26 | 0 | 0 | 0 | 0 |
 | [v0.2.0](https://github.com/Preygle/manga-downloader/releases/tag/v0.2.0) | 2026-12-25 | 7 | 3 | 8 | 18 |
 | [v0.1.3](https://github.com/Preygle/manga-downloader/releases/tag/v0.1.3) | 2026-12-24 | 2 | 4 | 4 | 10 |
 | [v0.1.2](https://github.com/Preygle/manga-downloader/releases/tag/v0.1.2) | 2026-10-09 | 33 | 0 | 3 | 36 |
