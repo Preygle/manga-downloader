@@ -2,7 +2,7 @@
 
 Downloads of every [MangaBinder release](https://github.com/Preygle/manga-downloader/releases) and of the
 [`mangabinder` package on PyPI](https://pypi.org/project/mangabinder/), recorded every 6 hours by the
-[Download stats workflow](https://github.com/Preygle/manga-downloader/actions/workflows/download-stats.yml). As of 2026-12-26.
+[Download stats workflow](https://github.com/Preygle/manga-downloader/actions/workflows/download-stats.yml). As of 2026-12-27.
 
 ## Totals
 
@@ -10,10 +10,10 @@ Downloads of every [MangaBinder release](https://github.com/Preygle/manga-downlo
 | --- | ---: |
 | Windows | 102 |
 | Android | 10 |
-| Python (pip) | 524 |
-| **All** | **636** |
+| Python (pip) | 635 |
+| **All** | **747** |
 
-Python (pip) is 485 installs from PyPI (excluding mirrors, from pypistats.org)
+Python (pip) is 596 installs from PyPI (excluding mirrors, from pypistats.org)
 plus the wheel and sdist downloaded from GitHub releases.
 
 ## GitHub releases
@@ -31,6 +31,7 @@ plus the wheel and sdist downloaded from GitHub releases.
 
 | Date | Windows | Android | Python (pip) | Total |
 | --- | ---: | ---: | ---: | ---: |
+| 2026-12-27 | 102 | 10 | 635 | 747 |
 | 2026-12-26 | 102 | 10 | 524 | 636 |
 | 2026-12-25 | 95 | 7 | 423 | 525 |
 | 2026-12-24 | 88 | 3 | 339 | 430 |
