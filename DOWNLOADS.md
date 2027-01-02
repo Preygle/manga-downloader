@@ -2,25 +2,25 @@
 
 Downloads of every [MangaBinder release](https://github.com/Preygle/manga-downloader/releases) and of the
 [`mangabinder` package on PyPI](https://pypi.org/project/mangabinder/), recorded every 6 hours by the
-[Download stats workflow](https://github.com/Preygle/manga-downloader/actions/workflows/download-stats.yml). As of 2027-01-01.
+[Download stats workflow](https://github.com/Preygle/manga-downloader/actions/workflows/download-stats.yml). As of 2027-01-02.
 
 ## Totals
 
 | Platform | Downloads |
 | --- | ---: |
 | Windows | 106 |
-| Android | 13 |
-| Python (pip) | 253,559 |
-| **All** | **253,678** |
+| Android | 14 |
+| Python (pip) | 253,564 |
+| **All** | **253,684** |
 
-Python (pip) is 253,520 installs from PyPI (excluding mirrors, from pypistats.org)
+Python (pip) is 253,525 installs from PyPI (excluding mirrors, from pypistats.org)
 plus the wheel and sdist downloaded from GitHub releases.
 
 ## GitHub releases
 
 | Release | Published | Windows | Android | Python (pip) | Total |
 | --- | --- | ---: | ---: | ---: | ---: |
-| [v0.2.1](https://github.com/Preygle/manga-downloader/releases/tag/v0.2.1) | 2026-12-26 | 10 | 6 | 6 | 22 |
+| [v0.2.1](https://github.com/Preygle/manga-downloader/releases/tag/v0.2.1) | 2026-12-26 | 10 | 7 | 6 | 23 |
 | [v0.2.0](https://github.com/Preygle/manga-downloader/releases/tag/v0.2.0) | 2026-12-25 | 7 | 3 | 8 | 18 |
 | [v0.1.3](https://github.com/Preygle/manga-downloader/releases/tag/v0.1.3) | 2026-12-24 | 2 | 4 | 4 | 10 |
 | [v0.1.2](https://github.com/Preygle/manga-downloader/releases/tag/v0.1.2) | 2026-10-09 | 33 | 0 | 3 | 36 |
@@ -31,6 +31,7 @@ plus the wheel and sdist downloaded from GitHub releases.
 
 | Date | Windows | Android | Python (pip) | Total |
 | --- | ---: | ---: | ---: | ---: |
+| 2027-01-02 | 106 | 14 | 253564 | 253684 |
 | 2027-01-01 | 106 | 13 | 253559 | 253678 |
 | 2026-12-31 | 106 | 12 | 253552 | 253670 |
 | 2026-12-30 | 104 | 11 | 75366 | 75481 |
